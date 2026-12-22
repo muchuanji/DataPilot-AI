@@ -1,6 +1,6 @@
 # DataPilot AI｜智能数据分析 Agent
 
-[English README](README.md) · [评测记录](docs/benchmarks/README.md) · [技术架构](docs/ARCHITECTURE.md)
+[English README](README.md) · [评测记录](docs/benchmarks/README.md) · [技术架构（中文）](docs/ARCHITECTURE.zh-CN.md) · [Architecture (EN)](docs/ARCHITECTURE.md)
 
 DataPilot AI 是一个面向 CSV 数据的本地自然语言数据分析工作台。模型负责选择 SQL 与统计工具、组织分析过程；SQLite、Pandas 和 SciPy 执行实际计算，后端展示可复核的证据、图表、报告与工具调用记录。
 
@@ -54,7 +54,27 @@ python start_deepseek.py
 - 每个月的销售额环比变化是多少？
 - 线上直营与电商平台的平均订单金额有显著差异吗？使用 Welch t 检验。
 
+## 系统架构
+
+```mermaid
+flowchart TD
+    A["自然语言问题 + CSV"] --> B["FastAPI 数据画像"]
+    B --> C["LLM 选择工具"]
+    C --> D["参数验证与 SQL 只读约束"]
+    D --> E["SQLite / Pandas / SciPy 计算"]
+    E -->|工具结果或有限错误反馈| C
+    E --> F["结构化证据"]
+    C --> G["数值引用与定性解释"]
+    F --> H["后端证据单元格校验"]
+    G --> H
+    H --> I["可复核报告、图表与执行记录"]
+```
+
+**技术栈：** Python、FastAPI、SQLite、Pandas、NumPy、SciPy、DeepSeek Tool Calling、HTML/CSS/JavaScript。具体设计见[中文版技术文档](docs/ARCHITECTURE.zh-CN.md)。
+
 ## 工程验证
+
+[GitHub Actions](https://github.com/muchuanji/DataPilot-AI/actions) 在推送代码时运行离线自动化检查；前端 DOM 测试需 Node.js（CI 使用 22）。
 
 ```bash
 python -m unittest discover -s tests -v
@@ -65,7 +85,7 @@ python verify_benchmark.py
 
 以上命令不调用付费 API。若要重新真实运行盲测，先启动 LLM 服务，再执行 `python benchmark_v02.py --suite blind`（产生模型费用），或在 Windows 双击 `run_blind_benchmark.bat`。
 
-架构、模块说明及目录见 [主 README](README.md) 和 [技术架构](docs/ARCHITECTURE.md)。评测细节见 [benchmarks](docs/benchmarks/README.md)。
+架构、模块说明及目录见 [主 README](README.md) 和 [中文版技术文档](docs/ARCHITECTURE.zh-CN.md)。评测细节见 [benchmarks](docs/benchmarks/README.md)。
 
 ## 使用边界
 

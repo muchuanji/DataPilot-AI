@@ -2,7 +2,7 @@
 
 **An evidence-backed data analysis agent for CSV datasets.**
 
-[中文文档](README.zh-CN.md) · [Benchmark results](docs/benchmarks/README.md) · [Architecture](docs/ARCHITECTURE.md)
+[中文文档](README.zh-CN.md) · [Benchmark results](docs/benchmarks/README.md) · [Architecture (EN)](docs/ARCHITECTURE.md) · [技术架构（中文）](docs/ARCHITECTURE.zh-CN.md)
 
 DataPilot AI is a local prototype that answers natural-language business questions through constrained SQL and statistical tool calling. The model plans the analysis and interprets results; SQLite and SciPy perform the actual calculations. Users can inspect query statements, calculation evidence, charts and verification records rather than relying on an unsupported narrative.
 
@@ -77,7 +77,7 @@ flowchart TD
 
 ## Reproduce and test
 
-No API key or paid calls needed:
+[GitHub Actions](https://github.com/muchuanji/DataPilot-AI/actions) runs the offline checks on each push. Use Node.js 22 (CI version) for the DOM test. No API key or paid calls needed:
 
 ```bash
 python -m unittest discover -s tests -v
