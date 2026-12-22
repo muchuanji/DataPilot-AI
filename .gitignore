@@ -1,0 +1,27 @@
+# Credentials / local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Python, environments, IDE
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+# Local data and generated benchmark files
+/uploads/
+/local_data/
+*.sqlite
+*.sqlite3
+*.db
+/benchmark*_results.json
+/benchmark*_summary.csv
+*.log

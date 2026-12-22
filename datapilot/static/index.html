@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataPilot AI v0.2 · 智能分析工作台</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand"><div class="logo">D<span>·</span></div><div>DataPilot <b>AI</b><small>智能分析工作台</small></div></div>
+  <div class="side-label">工作空间</div>
+  <div class="nav active"><span>▤</span> 数据分析</div>
+  <a class="nav" href="#evidence"><span>⌕</span> 分析证据</a>
+  <a class="nav" href="/docs" target="_blank"><span>⌘</span> API 文档</a>
+  <div class="dataset-panel">
+    <div class="side-label">数据源</div>
+    <div class="dataset-name"><span class="file-icon">CSV</span><div><strong id="dataset-name">orders.csv</strong><small id="dataset-detail">正在载入…</small></div></div>
+    <label class="upload">上传 CSV <input type="file" id="file" accept=".csv,text/csv"></label>
+    <button class="subtle" id="reset">恢复示例数据</button>
+    <p class="side-note">支持 UTF-8 CSV，最大 2 MB / 50,000 行。</p>
+  </div>
+  <div class="side-foot"><span class="status-dot"></span><span id="status">本地分析引擎</span></div>
+</aside>
+<main>
+  <header><div><div class="eyebrow">数据分析 / 工作台</div><h1>让数据回答业务问题。</h1><p>从自然语言提问到可验证的 SQL、统计结果与业务洞察。</p></div><div class="mode"><label for="mode">分析模式</label><select id="mode"><option value="offline">离线示例</option><option value="llm">LLM Agent</option></select><small id="mode-hint">规则驱动 · 不发送外部请求</small></div></header>
+  <section class="metrics">
+    <article><div>数据记录</div><strong id="rows">—</strong><small>有效导入行数</small></article>
+    <article><div>数据字段</div><strong id="cols">—</strong><small>列数</small></article>
+    <article><div>缺失值</div><strong id="missing">—</strong><small>缺失单元格</small></article>
+    <article><div>重复记录</div><strong id="duplicate">—</strong><small>完全重复行</small></article>
+  </section>
+  <section class="card query-card">
+    <div class="section-title"><div><h2>提出分析问题</h2><p>选择示例，或使用 LLM 模式提出自己的数据分析问题。</p></div><span class="pill">只读查询</span></div>
+    <div class="composer"><textarea id="question" rows="3" placeholder="2026 年 11 月销售额为何下降？按品类拆解变化。"></textarea><div class="compose-foot"><span>分析结果附带查询与统计证据</span><button class="primary" id="run">开始分析 <span>↗</span></button></div></div>
+    <div class="suggestions"><button data-question="2026 年 11 月销售额为何下降？按品类拆解变化。">11 月销售变化分析</button><button data-question="分析月度销售额趋势">月度销售趋势</button><button data-question="各品类收入与利润对比">品类贡献</button><button data-question="折扣与销售额的相关性">相关性检验</button><button data-question="线上直营和电商平台的平均订单金额是否有显著差异">Welch t 检验</button></div>
+    <div id="error" class="error" hidden></div>
+  </section>
+  <section class="results">
+    <article class="card insight"><div class="section-title"><div><h2>分析报告</h2><p>以查询和统计计算为依据</p></div><span id="result-mode" class="pill muted">待分析</span></div>
+      <div id="report" class="empty"><div class="empty-icon">◎</div><h3>等待你的第一个问题</h3><p>运行分析后，这里将展示发现、解释和下一步建议。</p></div>
+    </article>
+    <article class="card chart"><div class="section-title"><div><h2>数据可视化</h2><p id="chart-subtitle">依据 SQL 查询结果</p></div></div><div id="chart" class="empty"><div class="empty-icon">▥</div><p>查询结果支持时自动生成图表。</p></div></article>
+  </section>
+  <section class="card evidence" id="evidence"><div class="section-title"><div><h2>分析证据与执行记录</h2><p>每一步工具调用均可复核</p></div></div><div id="trace" class="trace"><span class="empty-inline">尚无执行记录</span></div><div id="evidence-list"></div></section>
+  <details class="card preview"><summary>数据预览与字段信息</summary><div id="schema"></div><div class="table-wrap" id="preview"></div></details>
+  <footer>DataPilot AI v0.2 · 合成示例数据 · 分析结论需结合业务背景验证。</footer>
+</main>
+</div>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+test_api_analysis (test_datapilot.TestAPI.test_api_analysis) ... ok
+test_api_csv (test_datapilot.TestAPI.test_api_csv) ... ok
+test_api_invalid (test_datapilot.TestAPI.test_api_invalid) ... ok
+test_index (test_datapilot.TestAPI.test_index) ... ok
+test_category (test_datapilot.TestAgent.test_category) ... ok
+test_correlation (test_datapilot.TestAgent.test_correlation) ... ok
+test_decline_calculation (test_datapilot.TestAgent.test_decline_calculation) ... ok
+test_llm_tool_loop_mock (test_datapilot.TestAgent.test_llm_tool_loop_mock) ... ok
+test_monthly_revenue_matches_pandas (test_datapilot.TestAgent.test_monthly_revenue_matches_pandas) ... ok
+test_unconfigured_model (test_datapilot.TestAgent.test_unconfigured_model) ... ok
+test_unsupported_no_fabrication (test_datapilot.TestAgent.test_unsupported_no_fabrication) ... ok
+test_bounded_rows (test_datapilot.TestData.test_bounded_rows) ... ok
+test_empty_csv (test_datapilot.TestData.test_empty_csv) ... ok
+test_normalize (test_datapilot.TestData.test_normalize) ... ok
+test_sample (test_datapilot.TestData.test_sample) ... ok
+test_sql_count (test_datapilot.TestData.test_sql_count) ... ok
+test_sql_cte (test_datapilot.TestData.test_sql_cte) ... ok
+test_sql_sensitive_denied (test_datapilot.TestData.test_sql_sensitive_denied) ... ok
+test_sql_write_denied (test_datapilot.TestData.test_sql_write_denied) ... ok
+test_statistic_facts (test_datapilot.TestData.test_statistic_facts) ... ok
+test_welch (test_datapilot.TestData.test_welch) ... ok
+test_bad_evidence_and_numbers (test_v02.TestV02.test_bad_evidence_and_numbers) ... ok
+test_chart_malformed_rejected (test_v02.TestV02.test_chart_malformed_rejected) ... ok
+test_chart_prioritizes_welch (test_v02.TestV02.test_chart_prioritizes_welch) ... ok
+test_chart_uses_intended_metric (test_v02.TestV02.test_chart_uses_intended_metric) ... ok
+test_cte_count_star (test_v02.TestV02.test_cte_count_star) ... ok
+test_duplicate_invalid_query (test_v02.TestV02.test_duplicate_invalid_query) ... ok
+test_health_version (test_v02.TestV02.test_health_version) ... ok
+test_raw_markdown_not_trusted (test_v02.TestV02.test_raw_markdown_not_trusted) ... ok
+test_repair_cycle (test_v02.TestV02.test_repair_cycle) ... ok
+test_report_repair (test_v02.TestV02.test_report_repair) ... ok
+test_report_repair_bounded (test_v02.TestV02.test_report_repair_bounded) ... ok
+test_signed_chart (test_v02.TestV02.test_signed_chart) ... ok
+test_system_tables_still_denied (test_v02.TestV02.test_system_tables_still_denied) ... ok
+test_unverified_numerical_note_filtered (test_v02.TestV02.test_unverified_numerical_note_filtered) ... ok
+test_value_verification (test_v02.TestV02.test_value_verification) ... ok
+test_welch_ci (test_v02.TestV02.test_welch_ci) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.466s
+
+OK
+Frontend DOM checks passed: Markdown table, text-only user content, preferred metric, signed bar, error details, metric switching.
+Benchmark evaluator: 20 positive/negative self-checks; SQL guard: 7/7.
+Q01 PASS
+Q02 PASS
+Q03 PASS
+Q04 PASS
+Q05 PASS
+Q06 PASS
+Q07 PASS
+Q08 PASS
+Q09 PASS
+Q10 PASS
+Q11 PASS
+Q12 PASS
+Q13 PASS
+Q14 PASS
+Q15 PASS
+C01 PASS
+C02 PASS
+C03 PASS
+C04 PASS
+C05 PASS
+Regraded evidence: 20/20. No external API used.

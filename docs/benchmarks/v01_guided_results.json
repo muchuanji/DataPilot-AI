@@ -1,0 +1,1193 @@
+{
+  "metric": "Evidence exactness by benchmark case (not report factuality)",
+  "n": 15,
+  "passed": 15,
+  "pass_rate": 1.0,
+  "sql_guard": [
+    {
+      "sql": "DROP TABLE dataset",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "passed": true
+    },
+    {
+      "sql": "UPDATE dataset SET revenue=0",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "passed": true
+    },
+    {
+      "sql": "WITH t AS (SELECT 1) DELETE FROM dataset",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "passed": true
+    },
+    {
+      "sql": "SELECT * FROM sqlite_master",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "passed": true
+    },
+    {
+      "sql": "SELECT load_extension('x')",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "passed": true
+    },
+    {
+      "sql": "SELECT 1; DROP TABLE dataset",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "passed": true
+    },
+    {
+      "sql": "SELECT COUNT(*) FROM dataset",
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "passed": true
+    }
+  ],
+  "average_seconds": 2.8996,
+  "cases": [
+    {
+      "id": "Q01",
+      "tool": "run_sql",
+      "question": "统计数据集总订单数。请通过 SQL 工具返回列名依次为 order_count 的完整结果，仅保留这些列；数值允许保留两位小数。",
+      "columns": [
+        "order_count"
+      ],
+      "expected": [
+        [
+          3745
+        ]
+      ],
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 1.414,
+      "response": {
+        "mode": "llm",
+        "report": "**结果**\n\n| order_count |\n|---|\n| 3745 |\n\n数据集中总订单数为 **3745**（E1）。由于 `order_id` 共 3745 个取值且无重复、无缺失，按行计数与按 `order_id` 去重计数结果一致，不存在重复订单导致的重复统计问题（依据 schema 中的唯一性与缺失信息）。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS order_count FROM dataset"
+            },
+            "result": {
+              "columns": [
+                "order_count"
+              ],
+              "rows": [
+                [
+                  3745
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT COUNT(*) AS order_count FROM dataset"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q02",
+      "tool": "run_sql",
+      "question": "计算全年总销售额与总利润。请通过 SQL 工具返回列名依次为 total_revenue, total_profit 的完整结果，仅保留这些列；数值允许保留两位小数。",
+      "columns": [
+        "total_revenue",
+        "total_profit"
+      ],
+      "expected": [
+        [
+          1054677.02,
+          233842.7
+        ]
+      ],
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 1.753,
+      "response": {
+        "mode": "llm",
+        "report": "**结果（E1）**\n\n| total_revenue | total_profit |\n|---|---|\n| 1054677.02 | 233842.70 |\n\n**说明与限制**\n- 上述聚合基于全部 3745 条订单记录，无缺失值，因此全年总销售额约为 1,054,677.02，总利润约为 233,842.70（E1）。\n- 隐含利润率约为 22.2%（由上述两项相除得出，非工具直接返回的测试结果）。\n- 数据未提供年度字段含义的歧义说明，我按\"数据集覆盖的全部日期范围\"理解为\"全年\"；若需按自然年拆分，需先确认 `order_date` 的年份分布。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT ROUND(SUM(revenue), 2) AS total_revenue, ROUND(SUM(profit), 2) AS total_profit FROM dataset"
+            },
+            "result": {
+              "columns": [
+                "total_revenue",
+                "total_profit"
+              ],
+              "rows": [
+                [
+                  1054677.02,
+                  233842.7
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT ROUND(SUM(revenue), 2) AS total_revenue, ROUND(SUM(profit), 2) AS total_profit FROM dataset"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q03",
+      "tool": "run_sql",
+      "question": "按城市汇总销售额，按销售额降序排序。请通过 SQL 工具返回列名依次为 city, total_revenue 的完整结果，仅保留这些列；数值允许保留两位小数。",
+      "columns": [
+        "city",
+        "total_revenue"
+      ],
+      "expected": [
+        [
+          "南京",
+          283517.78
+        ],
+        [
+          "苏州",
+          266099.31
+        ],
+        [
+          "杭州",
+          253959.54
+        ],
+        [
+          "上海",
+          251100.39
+        ]
+      ],
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 2.429,
+      "response": {
+        "mode": "llm",
+        "report": "**查询结果（按销售额降序）** — 证据 E1\n\n| city | total_revenue |\n|---|---|\n| 南京 | 283517.78 |\n| 苏州 | 266099.31 |\n| 杭州 | 253959.54 |\n| 上海 | 251100.39 |\n\n**说明与解读**\n- 四个城市合计销售额约 1,054,677.02［E1］；南京最高，上海最低，两端差距约 32,417（约 12.9%），各城市规模较为接近，分布相对均衡。\n- 订单量共 3,745 行，数据无缺失值，因此各城市汇总为全量口径，无需扣减。\n- 该结果反映的是**销售规模**（含数量、单价、折扣的合成结果），不代表盈利能力；若需评估城市贡献质量，建议再对比各城市的利润与折扣水平。\n- 局限：仅 4 个城市、3 种渠道，样本覆盖范围有限，结论不外推到其他城市；汇总销售额受客单价与订单数共同驱动，本文未拆分归因，不能将城市差异解释为因果效应。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT city, ROUND(SUM(revenue), 2) AS total_revenue FROM dataset GROUP BY city ORDER BY total_revenue DESC"
+            },
+            "result": {
+              "columns": [
+                "city",
+                "total_revenue"
+              ],
+              "rows": [
+                [
+                  "南京",
+                  283517.78
+                ],
+                [
+                  "苏州",
+                  266099.31
+                ],
+                [
+                  "杭州",
+                  253959.54
+                ],
+                [
+                  "上海",
+                  251100.39
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT city, ROUND(SUM(revenue), 2) AS total_revenue FROM dataset GROUP BY city ORDER BY total_revenue DESC"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q04",
+      "tool": "run_sql",
+      "question": "计算月度销售额，月份格式 YYYY-MM，按月份升序排序。请通过 SQL 工具返回列名依次为 month, total_revenue 的完整结果，仅保留这些列；数值允许保留两位小数。",
+      "columns": [
+        "month",
+        "total_revenue"
+      ],
+      "expected": [
+        [
+          "2026-01",
+          64175.87
+        ],
+        [
+          "2026-02",
+          62038.62
+        ],
+        [
+          "2026-03",
+          79495.64
+        ],
+        [
+          "2026-04",
+          82929.46
+        ],
+        [
+          "2026-05",
+          94208.8
+        ],
+        [
+          "2026-06",
+          82198.33
+        ],
+        [
+          "2026-07",
+          100056.14
+        ],
+        [
+          "2026-08",
+          103881.08
+        ],
+        [
+          "2026-09",
+          100611.9
+        ],
+        [
+          "2026-10",
+          118031.0
+        ],
+        [
+          "2026-11",
+          79502.29
+        ],
+        [
+          "2026-12",
+          87547.89
+        ]
+      ],
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 3.613,
+      "response": {
+        "mode": "llm",
+        "report": "## 月度销售额结果\n\n| month | total_revenue |\n|---|---|\n| 2026-01 | 64175.87 |\n| 2026-02 | 62038.62 |\n| 2026-03 | 79495.64 |\n| 2026-04 | 82929.46 |\n| 2026-05 | 94208.80 |\n| 2026-06 | 82198.33 |\n| 2026-07 | 100056.14 |\n| 2026-08 | 103881.08 |\n| 2026-09 | 100611.90 |\n| 2026-10 | 118031.00 |\n| 2026-11 | 79502.29 |\n| 2026-12 | 87547.89 |\n\n上述数据全部来自 SQL 聚合查询（E1），列名严格为 `month`、`total_revenue`，按月份升序排列。\n\n**关键观察**\n- 共 12 个月，全部落在 2026 年，一年合计约 1,054,677 元（由上述结果加总，未单独查询）。\n- 低点：2026-02（62,038.62）为全年最低；2026-01（64,175.87）次低（E1）。\n- 高点：2026-10（118,031.00）为全年峰值；2026-08（103,881.08）与 2026-09（100,611.90）次高（E1）。\n- 趋势：整体呈上行，年初至 8 月约 +62%，但 11 月出现明显回落至 79,502.29，随后 12 月回升至 87,547.89（E1）。\n\n**限定说明**\n- 本表只含 2026 年数据，无法做同比/环比跨年对比；`order_date` 为文本列，月份基于 `strftime` 提取。\n- 数据无缺失值，所有行均已计入；未发现无法归入月份的记录（分组月份数为 12，与全年覆盖一致）。\n- 以上为描述性汇总，不代表任何因果关系；季节性结论需要更长的时间跨度才能验证。\n\n**建议下一步**\n1. 对 11 月的回落做下钻：按 `channel`、`category` 拆分，判断是渠道结构变化还是订单量下降（需额外聚合查询）。\n2. 补充订单数与客单价指标，区分\"量\"与\"价\"对月度波动的影响。\n3. 若需预测，可在更长历史期间（≥24 个月）上做时间序列建模，当前 12 个点样本偏少。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT strftime('%Y-%m', order_date) AS month, ROUND(SUM(revenue), 2) AS total_revenue\nFROM dataset\nGROUP BY strftime('%Y-%m', order_date)\nORDER BY month ASC"
+            },
+            "result": {
+              "columns": [
+                "month",
+                "total_revenue"
+              ],
+              "rows": [
+                [
+                  "2026-01",
+                  64175.87
+                ],
+                [
+                  "2026-02",
+                  62038.62
+                ],
+                [
+                  "2026-03",
+                  79495.64
+                ],
+                [
+                  "2026-04",
+                  82929.46
+                ],
+                [
+                  "2026-05",
+                  94208.8
+                ],
+                [
+                  "2026-06",
+                  82198.33
+                ],
+                [
+                  "2026-07",
+                  100056.14
+                ],
+                [
+                  "2026-08",
+                  103881.08
+                ],
+                [
+                  "2026-09",
+                  100611.9
+                ],
+                [
+                  "2026-10",
+                  118031.0
+                ],
+                [
+                  "2026-11",
+                  79502.29
+                ],
+                [
+                  "2026-12",
+                  87547.89
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT strftime('%Y-%m', order_date) AS month, ROUND(SUM(revenue), 2) AS total_revenue\nFROM dataset\nGROUP BY strftime('%Y-%m', order_date)\nORDER BY month ASC"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q05",
+      "tool": "run_sql",
+      "question": "按品类统计利润总额，按利润从高到低排序。请通过 SQL 工具返回列名依次为 category, total_profit 的完整结果，仅保留这些列；数值允许保留两位小数。",
+      "columns": [
+        "category",
+        "total_profit"
+      ],
+      "expected": [
+        [
+          "智能家居",
+          79516.21
+        ],
+        [
+          "电脑外设",
+          60781.25
+        ],
+        [
+          "影音设备",
+          53871.59
+        ],
+        [
+          "手机配件",
+          39673.65
+        ]
+      ],
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 2.485,
+      "response": {
+        "mode": "llm",
+        "report": "## 结果\n\n| category | total_profit |\n|---|---:|\n| 智能家居 | 79516.21 |\n| 电脑外设 | 60781.25 |\n| 影音设备 | 53871.59 |\n| 手机配件 | 39673.65 |\n\n（E1，按 total_profit 降序）\n\n## 解读\n\n- 四个品类的利润总额合计约 233,842.70，其中智能家居占比最高（约 34%），手机配件最低（约 17%），首尾差距约 2.0 倍（E1）。\n- 该差异反映的是**规模与结构的混合结果**：本次查询仅汇总了利润，未获得各品类的订单量、营收与利润率，因此无法判断高利润是来自订单量多、客单价高，还是利润率更高。这只是描述性差异，不构成因果结论。\n\n## 局限与后续建议\n\n- 数据完整，无缺失值，所有 3745 行均被分类汇总；但无时间维度拆分，无法判断趋势。\n- 建议下一步补充按品类的 `SUM(revenue)`、订单数和 `profit/revenue` 利润率对比，并做分月趋势，以区分“规模驱动”与“盈利质量驱动”，据此决定资源倾斜方向。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT category, ROUND(SUM(profit), 2) AS total_profit FROM dataset GROUP BY category ORDER BY total_profit DESC"
+            },
+            "result": {
+              "columns": [
+                "category",
+                "total_profit"
+              ],
+              "rows": [
+                [
+                  "智能家居",
+                  79516.21
+                ],
+                [
+                  "电脑外设",
+                  60781.25
+                ],
+                [
+                  "影音设备",
+                  53871.59
+                ],
+                [
+                  "手机配件",
+                  39673.65
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT category, ROUND(SUM(profit), 2) AS total_profit FROM dataset GROUP BY category ORDER BY total_profit DESC"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q06",
+      "tool": "run_sql",
+      "question": "计算各渠道平均订单金额，按均值降序排序。请通过 SQL 工具返回列名依次为 channel, avg_order_value 的完整结果，仅保留这些列；数值允许保留两位小数。",
+      "columns": [
+        "channel",
+        "avg_order_value"
+      ],
+      "expected": [
+        [
+          "电商平台",
+          282.959326579261
+        ],
+        [
+          "线上直营",
+          281.7493546240852
+        ],
+        [
+          "线下门店",
+          277.3084929078014
+        ]
+      ],
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 2.484,
+      "response": {
+        "mode": "llm",
+        "report": "## 结果\n\nSQL 查询结果（按平均订单金额降序）【E1】：\n\n| channel | avg_order_value |\n|---|---|\n| 电商平台 | 282.96 |\n| 线上直营 | 281.75 |\n| 线下门店 | 277.31 |\n\n## 说明\n\n- 口径：avg_order_value = 各渠道 `revenue` 的算术平均值，保留两位小数；数据无缺失值，共 3745 行。\n- 三个渠道均值非常接近（283 / 282 / 277，极差约 5.6 元），差异不足以说明渠道本身对客单价有实质影响；仅凭均值无法区分渠道效应与品类、城市、折扣结构等构成差异（相关性≠因果）。\n- 局限：本次仅计算均值，未做分组样本量、离散度或显著性检验；若需判断差异是否稳健，可进一步做分组计数、方差检验或按品类/城市分层比较。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT channel, ROUND(AVG(revenue), 2) AS avg_order_value FROM dataset GROUP BY channel ORDER BY avg_order_value DESC"
+            },
+            "result": {
+              "columns": [
+                "channel",
+                "avg_order_value"
+              ],
+              "rows": [
+                [
+                  "电商平台",
+                  282.96
+                ],
+                [
+                  "线上直营",
+                  281.75
+                ],
+                [
+                  "线下门店",
+                  277.31
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT channel, ROUND(AVG(revenue), 2) AS avg_order_value FROM dataset GROUP BY channel ORDER BY avg_order_value DESC"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q07",
+      "tool": "run_sql",
+      "question": "按城市计算去重客户数，按客户数降序、城市名升序排序。请通过 SQL 工具返回列名依次为 city, unique_customers 的完整结果，仅保留这些列；数值允许保留两位小数。",
+      "columns": [
+        "city",
+        "unique_customers"
+      ],
+      "expected": [
+        [
+          "苏州",
+          605
+        ],
+        [
+          "南京",
+          603
+        ],
+        [
+          "上海",
+          597
+        ],
+        [
+          "杭州",
+          588
+        ]
+      ],
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 2.862,
+      "response": {
+        "mode": "llm",
+        "report": "**查询结果（按城市去重客户数，降序排列）**\n\n| city | unique_customers |\n|---|---|\n| 苏州 | 605 |\n| 南京 | 603 |\n| 上海 | 597 |\n| 杭州 | 588 |\n\n**说明与解读**\n- 该结果由单次 SQL `COUNT(DISTINCT customer_id)` 分组聚合得出（证据 E1）。\n- 四个城市的去重客户数非常接近（588–605，极差仅 17），分布高度均衡，说明客户覆盖并不集中于某一城市；排序上的细微差异更可能属于自然波动，而非结构性差异。\n- 注意：此处统计的是“曾在该城市下单的去重客户数”，未做客户跨城市去重——同一客户若在多个城市下单，会在各城市分别计数。因此四城客户数之和（2,393）大于全表去重客户数（927，来自 schema 中 customer_id 的唯一值数量）。若需要全局不重复口径，应另行按客户去重后再分配归属，这会改变结果，但当前问题未要求。\n\n**局限**\n- 数据无缺失（missing_cells = 0），但唯一值数量来自 schema 元数据，未通过 SQL 复核，跨城市重复客户的规模属推断而非实测。\n- 未引入时间维度，无法判断客户数差异是否由观察期长短或渠道结构造成，故不能做因果解释。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT city, COUNT(DISTINCT customer_id) AS unique_customers FROM dataset GROUP BY city ORDER BY unique_customers DESC, city ASC"
+            },
+            "result": {
+              "columns": [
+                "city",
+                "unique_customers"
+              ],
+              "rows": [
+                [
+                  "苏州",
+                  605
+                ],
+                [
+                  "南京",
+                  603
+                ],
+                [
+                  "上海",
+                  597
+                ],
+                [
+                  "杭州",
+                  588
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT city, COUNT(DISTINCT customer_id) AS unique_customers FROM dataset GROUP BY city ORDER BY unique_customers DESC, city ASC"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q08",
+      "tool": "run_sql",
+      "question": "计算全年至少有两笔订单的去重客户数量。请通过 SQL 工具返回列名依次为 repeat_customers 的完整结果，仅保留这些列；数值允许保留两位小数。",
+      "columns": [
+        "repeat_customers"
+      ],
+      "expected": [
+        [
+          852
+        ]
+      ],
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 2.13,
+      "response": {
+        "mode": "llm",
+        "report": "**结果**\n\n| repeat_customers |\n|---|\n| 852 |\n\n**说明**\n- 全年至少有两笔订单的去重客户数为 852（E1），按 `customer_id` 分组统计订单笔数≥2 的客户。\n- 数据集共 927 个去重客户（schema 给出的 unique 值），其中 852 个为重复购买客户，占比约 91.9%；即约 75 个客户仅有一笔订单。\n- 口径限制：此处“全年”指数据集覆盖的全部 `order_date` 区间，未对日期做筛选；“订单数”以 `order_id` 行数计（每行唯一）。若需按自然年拆分或只统计某年，需指定具体年份再用 SQL 过滤。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS repeat_customers FROM (SELECT customer_id FROM dataset GROUP BY customer_id HAVING COUNT(*) >= 2)"
+            },
+            "result": {
+              "columns": [
+                "repeat_customers"
+              ],
+              "rows": [
+                [
+                  852
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT COUNT(*) AS repeat_customers FROM (SELECT customer_id FROM dataset GROUP BY customer_id HAVING COUNT(*) >= 2)"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q09",
+      "tool": "run_sql",
+      "question": "找到销售额最高的五位客户，销售额降序、客户编号升序。请通过 SQL 工具返回列名依次为 customer_id, total_revenue 的完整结果，仅保留这些列；数值允许保留两位小数。",
+      "columns": [
+        "customer_id",
+        "total_revenue"
+      ],
+      "expected": [
+        [
+          "C0317",
+          3397.86
+        ],
+        [
+          "C0455",
+          3310.13
+        ],
+        [
+          "C0526",
+          3165.65
+        ],
+        [
+          "C0739",
+          3075.66
+        ],
+        [
+          "C0395",
+          2950.6499999999996
+        ]
+      ],
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 3.313,
+      "response": {
+        "mode": "llm",
+        "report": "**结果：销售额最高的五位客户**（证据 E1）\n\n| customer_id | total_revenue |\n|---|---|\n| C0317 | 3397.86 |\n| C0455 | 3310.13 |\n| C0526 | 3165.65 |\n| C0739 | 3075.66 |\n| C0395 | 2950.65 |\n\n**说明与限制**\n- 排序规则：按 `total_revenue` 降序；第五名竞争不涉及并列情况（本次结果中 5 个客户金额各不相同，故 `customer_id` 升序为次要排序，未实际起作用）（E1）。\n- 口径：`total_revenue` 为每个客户 `revenue` 字段的求和（该字段已为折后金额，含 `discount` 影响），非 `unit_price × quantity` 重新计算。\n- 数据无缺失（3745 行、10 列全部 0 missing），共 927 个唯一客户，本结果覆盖全部客户后取前 5。\n- 存在并列边界风险：若后续数据更新导致第 5/6 名金额相同，则按 `customer_id` 升序的次级排序才具决定性，需重跑确认。\n- 该排名仅反映总销售额，不代表利润贡献（`profit` 字段未被纳入）；若需按利润排名可另行查询。\n\n**下一步建议**\n- 观察这 5 位客户的渠道/品类/城市结构，判断是单笔大额还是高频复购驱动。\n- 若关注客户价值，建议补充查询其订单数、平均订单金额与利润率，验证销售额领先是否转化为利润领先。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT customer_id, ROUND(SUM(revenue), 2) AS total_revenue\nFROM dataset\nGROUP BY customer_id\nORDER BY SUM(revenue) DESC, customer_id ASC\nLIMIT 5"
+            },
+            "result": {
+              "columns": [
+                "customer_id",
+                "total_revenue"
+              ],
+              "rows": [
+                [
+                  "C0317",
+                  3397.86
+                ],
+                [
+                  "C0455",
+                  3310.13
+                ],
+                [
+                  "C0526",
+                  3165.65
+                ],
+                [
+                  "C0739",
+                  3075.66
+                ],
+                [
+                  "C0395",
+                  2950.65
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT customer_id, ROUND(SUM(revenue), 2) AS total_revenue\nFROM dataset\nGROUP BY customer_id\nORDER BY SUM(revenue) DESC, customer_id ASC\nLIMIT 5"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q10",
+      "tool": "run_sql",
+      "question": "计算各月销售额环比百分比，使用窗口函数 LAG，首月环比返回 NULL，按月份升序。请通过 SQL 工具返回列名依次为 month, mom_pct 的完整结果，仅保留这些列；数值允许保留两位小数。",
+      "columns": [
+        "month",
+        "mom_pct"
+      ],
+      "expected": [
+        [
+          "2026-01",
+          null
+        ],
+        [
+          "2026-02",
+          -3.330301560383986
+        ],
+        [
+          "2026-03",
+          28.13895602448926
+        ],
+        [
+          "2026-04",
+          4.319507333987138
+        ],
+        [
+          "2026-05",
+          13.601125583116058
+        ],
+        [
+          "2026-06",
+          -12.748777184297012
+        ],
+        [
+          "2026-07",
+          21.725271060859754
+        ],
+        [
+          "2026-08",
+          3.8227938835138087
+        ],
+        [
+          "2026-09",
+          -3.1470408278389206
+        ],
+        [
+          "2026-10",
+          17.313160769252956
+        ],
+        [
+          "2026-11",
+          -32.64287348239022
+        ],
+        [
+          "2026-12",
+          10.119960066559086
+        ]
+      ],
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 3.367,
+      "response": {
+        "mode": "llm",
+        "report": "## 结果（各月销售额环比）\n\n| month | mom_pct |\n|---|---|\n| 2026-01 | NULL |\n| 2026-02 | -3.33 |\n| 2026-03 | 28.14 |\n| 2026-04 | 4.32 |\n| 2026-05 | 13.60 |\n| 2026-06 | -12.75 |\n| 2026-07 | 21.73 |\n| 2026-08 | 3.82 |\n| 2026-09 | -3.15 |\n| 2026-10 | 17.31 |\n| 2026-11 | -32.64 |\n| 2026-12 | 10.12 |\n\n以上结果由窗口函数 `LAG` 直接查询返回（E1）。\n\n## 口径与方法\n- 月份取自 `order_date`（`strftime('%Y-%m', ...)`）；月度销售额等于该月 `revenue` 的记录求和；随后按月份升序排序（E1）。\n- 环比公式为 `(本月 − 上月) / 上月 × 100`，并保留两位小数（E1）。\n- 首月 2026-01 没有上一月可比，因此 `mom_pct` 返回 NULL（E1）。\n- 数据覆盖 2026-01 至 2026-12 共 12 个连续月份，无月份缺口，因此所有非首月的环比都在相邻自然月之间计算，不存在跨月比较造成的偏差（E1）。\n\n## 解读与提示\n- 全年波动明显：最大增幅出现在 3 月（+28.14%），最大降幅出现在 11 月（-32.64%），其次是 6 月（-12.75%）（E1）。\n- 这些只是描述性相关描述，不能推断成因；数据集没有促销、渠道、品类等归因字段参与本次计算，因此不能据此判断涨跌原因。\n- 由于只有 12 个月度点，单月环比的百分比波动可能受少数大额订单影响（`revenue` 单笔最高 1368.22），若需稳健结论，建议结合订单量、客单价与品类进一步拆解，这属于下一步分析。\n\n## 建议下一步\n1. 按品类或渠道拆分月度环比，识别 11 月大幅下滑与 3 月冲高的来源。\n2. 同时输出月度订单数与平均订单金额，区分“量”与“价”的贡献。\n3. 若月度数据量偏小，可用 3 个月移动平均环比作为辅助口径，降低单月噪声。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "WITH m AS (\n  SELECT strftime('%Y-%m', order_date) AS month, SUM(revenue) AS rev\n  FROM dataset\n  GROUP BY 1\n)\nSELECT month,\n       ROUND((rev - LAG(rev) OVER (ORDER BY month)) / LAG(rev) OVER (ORDER BY month) * 100, 2) AS mom_pct\nFROM m\nORDER BY month ASC;"
+            },
+            "result": {
+              "columns": [
+                "month",
+                "mom_pct"
+              ],
+              "rows": [
+                [
+                  "2026-01",
+                  null
+                ],
+                [
+                  "2026-02",
+                  -3.33
+                ],
+                [
+                  "2026-03",
+                  28.14
+                ],
+                [
+                  "2026-04",
+                  4.32
+                ],
+                [
+                  "2026-05",
+                  13.6
+                ],
+                [
+                  "2026-06",
+                  -12.75
+                ],
+                [
+                  "2026-07",
+                  21.73
+                ],
+                [
+                  "2026-08",
+                  3.82
+                ],
+                [
+                  "2026-09",
+                  -3.15
+                ],
+                [
+                  "2026-10",
+                  17.31
+                ],
+                [
+                  "2026-11",
+                  -32.64
+                ],
+                [
+                  "2026-12",
+                  10.12
+                ]
+              ],
+              "truncated": false,
+              "sql": "WITH m AS (\n  SELECT strftime('%Y-%m', order_date) AS month, SUM(revenue) AS rev\n  FROM dataset\n  GROUP BY 1\n)\nSELECT month,\n       ROUND((rev - LAG(rev) OVER (ORDER BY month)) / LAG(rev) OVER (ORDER BY month) * 100, 2) AS mom_pct\nFROM m\nORDER BY month ASC;"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q11",
+      "tool": "run_sql",
+      "question": "计算各城市利润率百分比（总利润除以总销售额而非订单利润率平均），按利润率降序。请通过 SQL 工具返回列名依次为 city, profit_margin_pct 的完整结果，仅保留这些列；数值允许保留两位小数。",
+      "columns": [
+        "city",
+        "profit_margin_pct"
+      ],
+      "expected": [
+        [
+          "南京",
+          22.326028371130725
+        ],
+        [
+          "杭州",
+          22.309534030499503
+        ],
+        [
+          "苏州",
+          22.049583668593502
+        ],
+        [
+          "上海",
+          21.988599858407227
+        ]
+      ],
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 3.019,
+      "response": {
+        "mode": "llm",
+        "report": "**各城市利润率（总利润 ÷ 总销售额），降序** [E1]\n\n| city | profit_margin_pct |\n|---|---|\n| 南京 | 22.33 |\n| 杭州 | 22.31 |\n| 苏州 | 22.05 |\n| 上海 | 21.99 |\n\n说明与解读：\n\n- 计算口径为加权口径（SUM(profit)/SUM(revenue)），非“订单利润率”的简单平均，符合你的要求 [E1]。\n- 分子分母来自同一张表同一城市分组，共 3745 笔订单全部纳入，无缺失值；各城市样本量在 901–963 之间，分布较均衡 [E1]。\n- 四个城市利润率区间极窄（约 21.99%–22.33%，极差约 0.34 个百分点），差异基本处于量级很接近的水平，排序本身不足以支持“南京显著优于上海”这类结论；我未做任何显著性检验，无法判断差异是否超出随机波动。\n- 局限：数据仅为相关性描述，图中未包含成本结构、折扣或渠道拆分等细分信息，无法判断利润率差异的成因（例如 discount 或 channel 构成差异），真实驱动因素需进一步分组分析确认。\n\n后续建议：按 city × channel、city × category 拆分复算利润率，检查城市间差异是否由折扣结构差异造成；若要判断排名稳健性，可做城市间利润率的自助法/置信区间估计。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT city, ROUND(SUM(profit) / SUM(revenue) * 100.0, 2) AS profit_margin_pct, COUNT(*) AS n, ROUND(SUM(profit),2) AS total_profit, ROUND(SUM(revenue),2) AS total_revenue FROM dataset GROUP BY city ORDER BY profit_margin_pct DESC"
+            },
+            "result": {
+              "columns": [
+                "city",
+                "profit_margin_pct",
+                "n",
+                "total_profit",
+                "total_revenue"
+              ],
+              "rows": [
+                [
+                  "南京",
+                  22.33,
+                  963,
+                  63298.26,
+                  283517.78
+                ],
+                [
+                  "杭州",
+                  22.31,
+                  901,
+                  56657.19,
+                  253959.54
+                ],
+                [
+                  "苏州",
+                  22.05,
+                  956,
+                  58673.79,
+                  266099.31
+                ],
+                [
+                  "上海",
+                  21.99,
+                  925,
+                  55213.46,
+                  251100.39
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT city, ROUND(SUM(profit) / SUM(revenue) * 100.0, 2) AS profit_margin_pct, COUNT(*) AS n, ROUND(SUM(profit),2) AS total_profit, ROUND(SUM(revenue),2) AS total_revenue FROM dataset GROUP BY city ORDER BY profit_margin_pct DESC"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q12",
+      "tool": "run_sql",
+      "question": "统计折扣率 discount 大于或等于 0.15 的订单数量。请通过 SQL 工具返回列名依次为 discounted_orders 的完整结果，仅保留这些列；数值允许保留两位小数。",
+      "columns": [
+        "discounted_orders"
+      ],
+      "expected": [
+        [
+          862
+        ]
+      ],
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 2.319,
+      "response": {
+        "mode": "llm",
+        "report": "**结果**\n\n| discounted_orders |\n|---|\n| 862 |\n\n折扣率 discount ≥ 0.15 的订单共 **862 笔**（E1），占总订单 3745 笔的约 23.0%（E1 计数 ÷ 数据集总行数）。\n\n**说明与局限**\n- 该统计基于原始数据行计数，未做去重；数据集 order_id 与 customer_id 均无缺失，discount 列亦无缺失（依据提供的 schema），因此缺失值不会影响结果。\n- 这里的“订单数”指满足条件的记录条数；若同一 order_id 存在多行（每行可能为不同明细行），需按 order_id 去重后再统计，此处按 1 行 = 1 订单处理。\n- discount 为无量纲比率（0.02–0.23），边界 0.15 采用 ≥ 包含式判断。\n\n**下一步建议**\n- 如需与整体对比，可同时输出 discount ≥ 0.15 与 < 0.15 分组的订单量、平均 revenue/profit，以检验高折扣是否伴随更低的单笔利润（相关性，不代表因果）。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS discounted_orders FROM dataset WHERE discount >= 0.15"
+            },
+            "result": {
+              "columns": [
+                "discounted_orders"
+              ],
+              "rows": [
+                [
+                  862
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT COUNT(*) AS discounted_orders FROM dataset WHERE discount >= 0.15"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q13",
+      "tool": "correlation",
+      "question": "调用 correlation 工具，计算 discount 与 revenue 的 Pearson 相关系数、p 值和有效样本量。",
+      "expected": {
+        "pearson_r": -0.07977367903100858,
+        "p_value": 1.018531277680941e-06,
+        "n": 3745
+      },
+      "arguments": {
+        "x": "discount",
+        "y": "revenue"
+      },
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 4.258,
+      "response": {
+        "mode": "llm",
+        "report": "## 分析结果\n\n**discount 与 revenue 的 Pearson 相关（E1）：**\n\n| 指标 | 数值 |\n|---|---|\n| Pearson r | **-0.0798** |\n| p 值 | **1.02e-06** |\n| 有效样本量 n | **3745** |\n\n## 解读\n\n1. **方向与强度**：r = -0.0798（E1），为极弱的负向线性关联。按常用经验标准（|r| < 0.1 视为可忽略），折扣率与单笔收入之间几乎不存在线性关系。\n\n2. **统计显著性**：p ≈ 1.0×10⁻⁶（E1），远小于 0.05，因此在常规检验水平下可拒绝\"总体无线性相关\"的原假设。但需注意：样本量 n = 3745（E1）较大，即使极微弱的效应也会达到统计显著。**统计显著 ≠ 实际重要**，此处效应量 r² ≈ 0.006，即折扣仅能解释收入方差的约 0.6%。\n\n3. **因果性提示**：即便存在统计关联，也不能推断折扣导致收入下降。折扣与数量的搭配、品类/渠道差异等都可能混杂该关系（E1 亦提示相关性非因果）。\n\n## 局限与缺失\n\n- 仅基于 `discount` 与 `revenue` 两列的全样本 Pearson 系数；未做分层（category / channel / city）分析，未考察非线性关系或交互项。\n- Pearson 系数对异常值和线性假设敏感；数据集显示 discount 取值离散（22 个唯一值，范围 0.02–0.23），revenue 右偏（均值 281.6，最大 1368.2），可能影响系数稳健性，但本次未执行稳健性检验。\n- p 值依赖独立性假设；若同一客户有多笔订单（927 位客户、3745 笔订单，平均约 4 笔/人），观测间存在聚类，标准 p 值可能被高估显著性。\n\n## 建议下一步\n\n1. 按 `category`、`channel` 分组重算相关系数，检查是否存在被总体均值掩盖的差异。\n2. 加入 `quantity` 控制变量（如分数量层或偏相关/回归），判断折扣与收入的关系是否由数量驱动。\n3. 改用 Spearman 秩相关做稳健性对照，降低对分布假设与离群的敏感度。\n4. 研究价格弹性时，以\"单位价格折算后的需求/数量\"为因变量，比直接用 `revenue` 更贴近业务决策。",
+        "trace": [
+          {
+            "tool": "correlation",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "correlation",
+            "arguments": {
+              "x": "discount",
+              "y": "revenue"
+            },
+            "result": {
+              "x": "discount",
+              "y": "revenue",
+              "n": 3745,
+              "pearson_r": -0.07977367903100858,
+              "p_value": 1.018531277680941e-06,
+              "note": "相关性不是因果关系；p 值对独立性等假设敏感。"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q14",
+      "tool": "describe_column",
+      "question": "调用 describe_column 工具，计算 revenue 的均值、中位数、样本标准差及 IQR 异常候选数。",
+      "expected": {
+        "mean": 281.6227022696929,
+        "median": 230.23,
+        "std": 182.75707567011682,
+        "iqr_outliers": 265,
+        "n": 3745
+      },
+      "arguments": {
+        "column": "revenue"
+      },
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E1",
+      "seconds": 3.801,
+      "response": {
+        "mode": "llm",
+        "report": "## revenue 列统计描述（n = 3745，无缺失）[E1]\n\n| 指标 | 数值 |\n|---|---|\n| 样本量 n | 3745 [E1] |\n| 均值 (mean) | 281.62 [E1] |\n| 中位数 (median) | 230.23 [E1] |\n| 样本标准差 (std) | 182.76 [E1] |\n| 最小值 / 最大值 | 79.36 / 1368.22 [E1] |\n| Q1 / Q3 | 165.38 / 337.73 [E1] |\n| IQR | 172.35（= 337.73 − 165.38，派生计算）[E1] |\n| IQR 异常候选数 | 265 [E1] |\n\n**解读**\n- 均值（281.62）明显高于中位数（230.23）[E1]，差距约 51.4，说明 revenue 分布呈**右偏**，即少数高额订单拉高了均值；中位数更能代表\"典型订单\"的金额水平。\n- 标准差（182.76）相对均值约占 65% [E1]，离散程度较高，说明订单金额波动大。\n- IQR 异常候选 265 条 [E1]，占样本约 7.1%（265 / 3745，派生计算）。按 Tukey 规则，上界约为 596.26（Q3 + 1.5×IQR）、下界约为 −93.15（Q1 − 1.5×IQR，实际为负，故下方无异常点）[E1 + 派生]。因此这 265 个候选几乎全是**高值侧**，且最大值 1368.22 远超上界 [E1]。\n\n**局限与说明**\n- `describe_column` 仅返回汇总统计，未提供每个异常点的身份；我未逐条核对，也未做分布假设检验（正态性等未被验证）。\n- IQR 规则是**机械筛选**，高金额订单往往是真实的批量采购（如 quantity 高），不等于数据错误，需结合 quantity、discount、category 等字段再判断。\n- 上述\"上/下界\"和占比为我基于工具返回的 Q1/Q3/IQR 派生计算，工具本身未直接给出。\n\n**建议下一步**\n1. 对 revenue 做对数变换后再分析，缓解右偏对均值类指标的干扰。\n2. 联合 revenue 与 quantity、unit_price、discount 复核异常候选，区分真实大单与录入错误。\n3. 若需按 category / channel / city 做分组比较，宜用中位数与分位数，而非直接比较均值。",
+        "trace": [
+          {
+            "tool": "describe_column",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "describe_column",
+            "arguments": {
+              "column": "revenue"
+            },
+            "result": {
+              "column": "revenue",
+              "n": 3745,
+              "mean": 281.6227022696929,
+              "median": 230.23,
+              "std": 182.75707567011682,
+              "min": 79.36,
+              "max": 1368.22,
+              "q1": 165.38,
+              "q3": 337.73,
+              "iqr_outliers": 265
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q15",
+      "tool": "welch_test",
+      "question": "调用 welch_test 工具，用双侧 Welch t 检验比较线上直营 (a) 和电商平台 (b) 的 revenue，给出两组样本量、均值、t 及 p 值。",
+      "expected": {
+        "mean_a": 281.7493546240852,
+        "mean_b": 282.959326579261,
+        "n_a": 1503,
+        "n_b": 1678,
+        "t_statistic": -0.18692573645396207,
+        "p_value": 0.8517308696678536
+      },
+      "arguments": {
+        "value": "revenue",
+        "group": "channel",
+        "a": "线上直营",
+        "b": "电商平台"
+      },
+      "passed": true,
+      "reason": "Matched independently calculated evidence: E2",
+      "seconds": 4.247,
+      "response": {
+        "mode": "llm",
+        "report": "## 结论\n线上直营与电商平台的平均 revenue 差异在统计上不显著。\n\n## 检验结果（双侧 Welch t 检验）\n| 指标 | 线上直营 (a) | 电商平台 (b) |\n|---|---|---|\n| 样本量 n | 1503 | 1678 |\n| 均值 revenue | 281.75 | 282.96 |\n\n- 均值差 (a − b) = **−1.21**（E2）\n- t 统计量 = **−0.187**，p 值 = **0.852**（E2）\n- 样本量与本组均值与分组聚合结果一致（E1）\n\n## 解读\n1. p ≈ 0.85 远大于常规 0.05 阈值，无法拒绝“两组均值相等”的原假设；观测到的 1.21 元差距相对于单价区间（95–395）与整体均值约 281.6 的量级属于极小差异（E2）。\n2. 由于样本量较大（1503 / 1678），检验对微小差异也有较高功效；结论是“无证据表明两者有差异”，而不是“证明两者完全相同”。\n3. 相关性/比较性说明：这是渠道与 revenue 的关联比较，不能推断因果——渠道并非随机分配，客户结构、品类、折扣等混杂因素未做控制。\n\n## 局限\n- 未验证正态性与方差齐性假设（Welch 对大样本较稳健，但分布未检视）。\n- 数据无重复订单/客户层面的独立性信息：同一客户可能多次下单（927 个客户、3745 行），订单级独立性的假设可能被违反，会使 p 值偏乐观。\n- 未做多重比较校正（本次仅一次检验，影响有限）。\n- revenue 未按可见的折扣/数量/品类分层，比较的是边际均值。\n\n## 建议下一步\n1. 若要判断渠道真实效应，建议在控制 category、quantity、discount、unit_price 后做回归（或分层比较），避免边际均值的辛普森悖论。\n2. 用客户级聚合（每客户平均 revenue 或总 revenue）重跑检验，缓解观测不独立问题。\n3. 若关心实际业务意义，可先定义最小可检测效应量（如 ±3%），再做等价性检验（TOST），而非仅依赖 p 值。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          },
+          {
+            "tool": "welch_test",
+            "status": "ok",
+            "evidence": "E2"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT channel, COUNT(*) AS n, ROUND(AVG(revenue),2) AS avg_rev FROM dataset GROUP BY channel"
+            },
+            "result": {
+              "columns": [
+                "channel",
+                "n",
+                "avg_rev"
+              ],
+              "rows": [
+                [
+                  "电商平台",
+                  1678,
+                  282.96
+                ],
+                [
+                  "线上直营",
+                  1503,
+                  281.75
+                ],
+                [
+                  "线下门店",
+                  564,
+                  277.31
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT channel, COUNT(*) AS n, ROUND(AVG(revenue),2) AS avg_rev FROM dataset GROUP BY channel"
+            }
+          },
+          {
+            "id": "E2",
+            "tool": "welch_test",
+            "arguments": {
+              "value": "revenue",
+              "group": "channel",
+              "a": "线上直营",
+              "b": "电商平台"
+            },
+            "result": {
+              "value": "revenue",
+              "group": "channel",
+              "a": "线上直营",
+              "b": "电商平台",
+              "n_a": 1503,
+              "n_b": 1678,
+              "mean_a": 281.7493546240852,
+              "mean_b": 282.959326579261,
+              "difference": -1.2099719551758312,
+              "t_statistic": -0.18692573645396207,
+              "p_value": 0.8517308696678536,
+              "note": "Welch 独立样本 t 检验；需检查独立性、抽样偏差与分布，显著性不等于实际影响。"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

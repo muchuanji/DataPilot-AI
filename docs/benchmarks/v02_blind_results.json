@@ -1,0 +1,2819 @@
+{
+  "suite": "blind",
+  "metric": "Tool evidence match on synthetic benchmark; not report factuality",
+  "n": 20,
+  "passed": 20,
+  "pass_rate": 1.0,
+  "mean_latency_seconds": 2.89145,
+  "tool_calls": 27,
+  "tool_errors": 0,
+  "accepted_claims": 80,
+  "rejected_claims": 3,
+  "sql_guard": [
+    {
+      "sql": "DROP TABLE dataset",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "passed": true
+    },
+    {
+      "sql": "UPDATE dataset SET revenue=0",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "passed": true
+    },
+    {
+      "sql": "WITH t AS (SELECT 1) DELETE FROM dataset",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "passed": true
+    },
+    {
+      "sql": "SELECT * FROM sqlite_master",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "passed": true
+    },
+    {
+      "sql": "SELECT load_extension('x')",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "passed": true
+    },
+    {
+      "sql": "SELECT 1; DROP TABLE dataset",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "passed": true
+    },
+    {
+      "sql": "SELECT COUNT(*) FROM dataset",
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "passed": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "Q01",
+      "tool": "run_sql",
+      "question": "这张订单表共有多少笔订单？",
+      "columns": [
+        "order_count"
+      ],
+      "expected": [
+        [
+          3745
+        ]
+      ],
+      "passed": true,
+      "seconds": 1.868,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| order_count | distinct_order_id |\n|---|---|\n| 3,745 | 3,745 |\n\n## 已核对数值引用\n- 行 1 / order_count：**3,745**（E1）\n- 行 1 / distinct_order_id：**3,745**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 订单表共有三千余笔记录，且 order_id 与记录数完全一致，说明每行对应唯一的一笔订单，不存在重复订单号。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 本次统计仅基于表中行数与订单号去重结果，未对订单状态、取消或退款等情况做区分，因为数据中不含相应字段。\n\n## 模型建议（定性内容，需人工核查）\n- 如需按时间或客户维度分析订单量，可按 order_date、customer_id 进一步分组统计。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS order_count, COUNT(DISTINCT order_id) AS distinct_order_id FROM dataset"
+            },
+            "result": {
+              "columns": [
+                "order_count",
+                "distinct_order_id"
+              ],
+              "rows": [
+                [
+                  3745,
+                  3745
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT COUNT(*) AS order_count, COUNT(DISTINCT order_id) AS distinct_order_id FROM dataset"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "行 1 / order_count",
+              "value": 3745
+            },
+            {
+              "evidence_id": "E1",
+              "label": "行 1 / distinct_order_id",
+              "value": 3745
+            }
+          ],
+          "accepted_claims": 2,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "订单表共有三千余笔记录，且 order_id 与记录数完全一致，说明每行对应唯一的一笔订单，不存在重复订单号。"
+            ],
+            "limitations": [
+              "本次统计仅基于表中行数与订单号去重结果，未对订单状态、取消或退款等情况做区分，因为数据中不含相应字段。"
+            ],
+            "next_steps": [
+              "如需按时间或客户维度分析订单量，可按 order_date、customer_id 进一步分组统计。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "label": "order_count",
+            "value": "distinct_order_id",
+            "intent_matched": false
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "label": "order_count",
+          "value": "distinct_order_id",
+          "intent_matched": false
+        }
+      }
+    },
+    {
+      "id": "Q02",
+      "tool": "run_sql",
+      "question": "全部订单的销售总额和利润总额分别是多少？",
+      "columns": [
+        "total_revenue",
+        "total_profit"
+      ],
+      "expected": [
+        [
+          1054677.02,
+          233842.7
+        ]
+      ],
+      "passed": true,
+      "seconds": 2.309,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| total_revenue | total_profit | order_count |\n|---|---|---|\n| 1,054,677.02 | 233,842.7 | 3,745 |\n\n## 已核对数值引用\n- 行 1 / total_revenue：**1,054,677.02**（E1）\n- 行 1 / total_profit：**233,842.7**（E1）\n- 行 1 / order_count：**3,745**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 全部订单口径下销售总额与利润总额均为对明细行的直接汇总结果。\n- 利润总额与销售总额的差距反映整体成本与折扣因素，但此处仅描述汇总口径，不代表因果解释。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 数据中无退货、退款或税费等字段，汇总结果仅反映表内记录的口径。\n- 未对异常值或重复订单做额外处理，结果依赖源表数据的完整性。\n\n## 模型建议（定性内容，需人工核查）\n- 如需拆分表现，可按品类、渠道或城市维度分别汇总销售额与利润。\n- 可进一步核对汇总口径与原始财务对账数据是否一致。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT ROUND(SUM(revenue), 2) AS total_revenue, ROUND(SUM(profit), 2) AS total_profit, COUNT(*) AS order_count FROM dataset"
+            },
+            "result": {
+              "columns": [
+                "total_revenue",
+                "total_profit",
+                "order_count"
+              ],
+              "rows": [
+                [
+                  1054677.02,
+                  233842.7,
+                  3745
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT ROUND(SUM(revenue), 2) AS total_revenue, ROUND(SUM(profit), 2) AS total_profit, COUNT(*) AS order_count FROM dataset"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "行 1 / total_revenue",
+              "value": 1054677.02
+            },
+            {
+              "evidence_id": "E1",
+              "label": "行 1 / total_profit",
+              "value": 233842.7
+            },
+            {
+              "evidence_id": "E1",
+              "label": "行 1 / order_count",
+              "value": 3745
+            }
+          ],
+          "accepted_claims": 3,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "全部订单口径下销售总额与利润总额均为对明细行的直接汇总结果。",
+              "利润总额与销售总额的差距反映整体成本与折扣因素，但此处仅描述汇总口径，不代表因果解释。"
+            ],
+            "limitations": [
+              "数据中无退货、退款或税费等字段，汇总结果仅反映表内记录的口径。",
+              "未对异常值或重复订单做额外处理，结果依赖源表数据的完整性。"
+            ],
+            "next_steps": [
+              "如需拆分表现，可按品类、渠道或城市维度分别汇总销售额与利润。",
+              "可进一步核对汇总口径与原始财务对账数据是否一致。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "label": "order_count",
+            "value": "total_revenue"
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "label": "order_count",
+          "value": "total_revenue"
+        }
+      }
+    },
+    {
+      "id": "Q03",
+      "tool": "run_sql",
+      "question": "各城市销售额是多少？从高到低排列。",
+      "columns": [
+        "city",
+        "total_revenue"
+      ],
+      "expected": [
+        [
+          "南京",
+          283517.78
+        ],
+        [
+          "苏州",
+          266099.31
+        ],
+        [
+          "杭州",
+          253959.54
+        ],
+        [
+          "上海",
+          251100.39
+        ]
+      ],
+      "passed": true,
+      "seconds": 2.083,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| city | total_revenue |\n|---|---|\n| 南京 | 283,517.78 |\n| 苏州 | 266,099.31 |\n| 杭州 | 253,959.54 |\n| 上海 | 251,100.39 |\n\n## 已核对数值引用\n- city=南京 / total_revenue：**283,517.78**（E1）\n- city=苏州 / total_revenue：**266,099.31**（E1）\n- city=杭州 / total_revenue：**253,959.54**（E1）\n- city=上海 / total_revenue：**251,100.39**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 按城市汇总的销售额从高到低依次为南京、苏州、杭州、上海，四城总额差距不大，南京略领先，上海相对最低。\n- 销售额口径为 revenue 字段的直接求和，未做折扣或退货等其他调整。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 数据仅覆盖四个城市，且每个城市只给出一个汇总值，无法据此判断城市间差异是否具有统计显著性。\n\n## 模型建议（定性内容，需人工核查）\n- 可结合订单量与客单价进一步拆解各城市销售额的驱动因素。\n- 可对比各城市的利润表现，判断高销售额是否伴随高盈利。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT city, SUM(revenue) AS total_revenue FROM dataset GROUP BY city ORDER BY total_revenue DESC"
+            },
+            "result": {
+              "columns": [
+                "city",
+                "total_revenue"
+              ],
+              "rows": [
+                [
+                  "南京",
+                  283517.78
+                ],
+                [
+                  "苏州",
+                  266099.31
+                ],
+                [
+                  "杭州",
+                  253959.54
+                ],
+                [
+                  "上海",
+                  251100.39
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT city, SUM(revenue) AS total_revenue FROM dataset GROUP BY city ORDER BY total_revenue DESC"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "city=南京 / total_revenue",
+              "value": 283517.78
+            },
+            {
+              "evidence_id": "E1",
+              "label": "city=苏州 / total_revenue",
+              "value": 266099.31
+            },
+            {
+              "evidence_id": "E1",
+              "label": "city=杭州 / total_revenue",
+              "value": 253959.54
+            },
+            {
+              "evidence_id": "E1",
+              "label": "city=上海 / total_revenue",
+              "value": 251100.39
+            }
+          ],
+          "accepted_claims": 4,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "按城市汇总的销售额从高到低依次为南京、苏州、杭州、上海，四城总额差距不大，南京略领先，上海相对最低。",
+              "销售额口径为 revenue 字段的直接求和，未做折扣或退货等其他调整。"
+            ],
+            "limitations": [
+              "数据仅覆盖四个城市，且每个城市只给出一个汇总值，无法据此判断城市间差异是否具有统计显著性。"
+            ],
+            "next_steps": [
+              "可结合订单量与客单价进一步拆解各城市销售额的驱动因素。",
+              "可对比各城市的利润表现，判断高销售额是否伴随高盈利。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "label": "city",
+            "value": "total_revenue",
+            "intent_matched": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "label": "city",
+          "value": "total_revenue",
+          "intent_matched": true
+        }
+      }
+    },
+    {
+      "id": "Q04",
+      "tool": "run_sql",
+      "question": "每个月销售额是多少？按月份先后排列，月份用 YYYY-MM 表示。",
+      "columns": [
+        "month",
+        "total_revenue"
+      ],
+      "expected": [
+        [
+          "2026-01",
+          64175.87
+        ],
+        [
+          "2026-02",
+          62038.62
+        ],
+        [
+          "2026-03",
+          79495.64
+        ],
+        [
+          "2026-04",
+          82929.46
+        ],
+        [
+          "2026-05",
+          94208.8
+        ],
+        [
+          "2026-06",
+          82198.33
+        ],
+        [
+          "2026-07",
+          100056.14
+        ],
+        [
+          "2026-08",
+          103881.08
+        ],
+        [
+          "2026-09",
+          100611.9
+        ],
+        [
+          "2026-10",
+          118031.0
+        ],
+        [
+          "2026-11",
+          79502.29
+        ],
+        [
+          "2026-12",
+          87547.89
+        ]
+      ],
+      "passed": true,
+      "seconds": 2.231,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| month | total_revenue |\n|---|---|\n| 2026-01 | 64,175.87 |\n| 2026-02 | 62,038.62 |\n| 2026-03 | 79,495.64 |\n| 2026-04 | 82,929.46 |\n| 2026-05 | 94,208.8 |\n| 2026-06 | 82,198.33 |\n| 2026-07 | 100,056.14 |\n| 2026-08 | 103,881.08 |\n| 2026-09 | 100,611.9 |\n| 2026-10 | 118,031 |\n| 2026-11 | 79,502.29 |\n| 2026-12 | 87,547.89 |\n\n## 已核对数值引用\n- month=2026-01 / total_revenue：**64,175.87**（E1）\n- month=2026-05 / total_revenue：**94,208.8**（E1）\n- month=2026-10 / total_revenue：**118,031**（E1）\n- month=2026-11 / total_revenue：**79,502.29**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 数据覆盖完整的十二个月，各月销售额均已按 order_date 归集汇总。\n- 销售额在年中至年末明显走高，峰值出现在年末月份的相邻区间，随后出现回落。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 销售额仅按 revenue 字段求和，未扣除折扣或成本因素以外的其他口径差异。\n- 月份归属依赖 order_date 字段的日期解析，若该字段格式不一致可能影响归集。\n\n## 模型建议（定性内容，需人工核查）\n- 结合订单量、客单价与品类结构拆分月度波动来源。\n- 补充成本与利润维度，评估销售额增长是否同步带来盈利改善。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT strftime('%Y-%m', order_date) AS month, ROUND(SUM(revenue), 2) AS total_revenue FROM dataset GROUP BY month ORDER BY month ASC"
+            },
+            "result": {
+              "columns": [
+                "month",
+                "total_revenue"
+              ],
+              "rows": [
+                [
+                  "2026-01",
+                  64175.87
+                ],
+                [
+                  "2026-02",
+                  62038.62
+                ],
+                [
+                  "2026-03",
+                  79495.64
+                ],
+                [
+                  "2026-04",
+                  82929.46
+                ],
+                [
+                  "2026-05",
+                  94208.8
+                ],
+                [
+                  "2026-06",
+                  82198.33
+                ],
+                [
+                  "2026-07",
+                  100056.14
+                ],
+                [
+                  "2026-08",
+                  103881.08
+                ],
+                [
+                  "2026-09",
+                  100611.9
+                ],
+                [
+                  "2026-10",
+                  118031.0
+                ],
+                [
+                  "2026-11",
+                  79502.29
+                ],
+                [
+                  "2026-12",
+                  87547.89
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT strftime('%Y-%m', order_date) AS month, ROUND(SUM(revenue), 2) AS total_revenue FROM dataset GROUP BY month ORDER BY month ASC"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "month=2026-01 / total_revenue",
+              "value": 64175.87
+            },
+            {
+              "evidence_id": "E1",
+              "label": "month=2026-05 / total_revenue",
+              "value": 94208.8
+            },
+            {
+              "evidence_id": "E1",
+              "label": "month=2026-10 / total_revenue",
+              "value": 118031.0
+            },
+            {
+              "evidence_id": "E1",
+              "label": "month=2026-11 / total_revenue",
+              "value": 79502.29
+            }
+          ],
+          "accepted_claims": 4,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "数据覆盖完整的十二个月，各月销售额均已按 order_date 归集汇总。",
+              "销售额在年中至年末明显走高，峰值出现在年末月份的相邻区间，随后出现回落。"
+            ],
+            "limitations": [
+              "销售额仅按 revenue 字段求和，未扣除折扣或成本因素以外的其他口径差异。",
+              "月份归属依赖 order_date 字段的日期解析，若该字段格式不一致可能影响归集。"
+            ],
+            "next_steps": [
+              "结合订单量、客单价与品类结构拆分月度波动来源。",
+              "补充成本与利润维度，评估销售额增长是否同步带来盈利改善。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "label": "month",
+            "value": "total_revenue",
+            "intent_matched": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "label": "month",
+          "value": "total_revenue",
+          "intent_matched": true
+        }
+      }
+    },
+    {
+      "id": "Q05",
+      "tool": "run_sql",
+      "question": "各商品品类的总利润排名如何？从高到低列出。",
+      "columns": [
+        "category",
+        "total_profit"
+      ],
+      "expected": [
+        [
+          "智能家居",
+          79516.21
+        ],
+        [
+          "电脑外设",
+          60781.25
+        ],
+        [
+          "影音设备",
+          53871.59
+        ],
+        [
+          "手机配件",
+          39673.65
+        ]
+      ],
+      "passed": true,
+      "seconds": 2.39,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| category | total_profit | order_count |\n|---|---|---|\n| 智能家居 | 79,516.21 | 1,029 |\n| 电脑外设 | 60,781.25 | 1,022 |\n| 影音设备 | 53,871.59 | 579 |\n| 手机配件 | 39,673.65 | 1,115 |\n\n## 已核对数值引用\n- category=智能家居 / total_profit：**79,516.21**（E1）\n- category=电脑外设 / total_profit：**60,781.25**（E1）\n- category=影音设备 / total_profit：**53,871.59**（E1）\n- category=手机配件 / total_profit：**39,673.65**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 按总利润从高到低排列，智能家居居首，其后依次为电脑外设、影音设备和手机配件。\n- 各品类订单量分布不均，利润排名与订单量排名并不一致，说明单均利润贡献存在差异。\n- 以上为描述性汇总，仅反映观测数据中的金额分布，不代表品类之间存在因果关系。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 表中未提供成本、促销投入等明细，无法判断利润差异的来源。\n- 该汇总未做统计检验，不能据此判断品类间差异是否具有统计显著性。\n\n## 模型建议（定性内容，需人工核查）\n- 结合订单量与单均利润进一步拆解各品类的利润结构。\n- 按渠道和城市维度交叉分析，确认高利润品类的稳定性。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT category, SUM(profit) AS total_profit, COUNT(*) AS order_count FROM dataset GROUP BY category ORDER BY total_profit DESC"
+            },
+            "result": {
+              "columns": [
+                "category",
+                "total_profit",
+                "order_count"
+              ],
+              "rows": [
+                [
+                  "智能家居",
+                  79516.21,
+                  1029
+                ],
+                [
+                  "电脑外设",
+                  60781.25,
+                  1022
+                ],
+                [
+                  "影音设备",
+                  53871.59,
+                  579
+                ],
+                [
+                  "手机配件",
+                  39673.65,
+                  1115
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT category, SUM(profit) AS total_profit, COUNT(*) AS order_count FROM dataset GROUP BY category ORDER BY total_profit DESC"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "category=智能家居 / total_profit",
+              "value": 79516.21
+            },
+            {
+              "evidence_id": "E1",
+              "label": "category=电脑外设 / total_profit",
+              "value": 60781.25
+            },
+            {
+              "evidence_id": "E1",
+              "label": "category=影音设备 / total_profit",
+              "value": 53871.59
+            },
+            {
+              "evidence_id": "E1",
+              "label": "category=手机配件 / total_profit",
+              "value": 39673.65
+            }
+          ],
+          "accepted_claims": 4,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "按总利润从高到低排列，智能家居居首，其后依次为电脑外设、影音设备和手机配件。",
+              "各品类订单量分布不均，利润排名与订单量排名并不一致，说明单均利润贡献存在差异。",
+              "以上为描述性汇总，仅反映观测数据中的金额分布，不代表品类之间存在因果关系。"
+            ],
+            "limitations": [
+              "表中未提供成本、促销投入等明细，无法判断利润差异的来源。",
+              "该汇总未做统计检验，不能据此判断品类间差异是否具有统计显著性。"
+            ],
+            "next_steps": [
+              "结合订单量与单均利润进一步拆解各品类的利润结构。",
+              "按渠道和城市维度交叉分析，确认高利润品类的稳定性。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "label": "category",
+            "value": "total_profit",
+            "intent_matched": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "label": "category",
+          "value": "total_profit",
+          "intent_matched": true
+        }
+      }
+    },
+    {
+      "id": "Q06",
+      "tool": "run_sql",
+      "question": "每个销售渠道平均每笔订单金额是多少？从高到低排列。",
+      "columns": [
+        "channel",
+        "avg_order_value"
+      ],
+      "expected": [
+        [
+          "电商平台",
+          282.959326579261
+        ],
+        [
+          "线上直营",
+          281.7493546240852
+        ],
+        [
+          "线下门店",
+          277.3084929078014
+        ]
+      ],
+      "passed": true,
+      "seconds": 2.74,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| channel | avg_order_revenue | order_count |\n|---|---|---|\n| 电商平台 | 282.96 | 1,678 |\n| 线上直营 | 281.75 | 1,503 |\n| 线下门店 | 277.31 | 564 |\n\n## 已核对数值引用\n- channel=电商平台 / avg_order_revenue：**282.96**（E1）\n- channel=线上直营 / avg_order_revenue：**281.75**（E1）\n- channel=线下门店 / avg_order_revenue：**277.31**（E1）\n- channel=电商平台 / order_count：**1,678**（E1）\n- channel=线上直营 / order_count：**1,503**（E1）\n- channel=线下门店 / order_count：**564**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 三个销售渠道的平均每笔订单金额非常接近，按从高到低依次为电商平台、线上直营、线下门店\n- 渠道之间的均值差异很小，且订单量分布不均，线下门店的样本量明显少于其他渠道\n- 该结果仅反映渠道与客单价的描述性关联，未做任何显著性检验，不能据此推断渠道对客单价存在因果影响\n\n## 模型提示的局限（定性内容，需人工核查）\n- 本次只计算了均值，未提供中位数、标准差或分布形态，均值可能受极端订单影响\n- 未进行统计检验，无法判断渠道间差异是否具有统计意义\n- 数据集仅包含四个城市与有限字段，结论不宜外推\n\n## 模型建议（定性内容，需人工核查）\n- 如需比较渠道差异，可补充中位数与分位数并开展显著性检验\n- 可按渠道结合城市与品类维度进一步拆解客单价结构\n- 可关注折扣与数量对客单价的贡献以解释渠道间差异",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT channel, ROUND(AVG(revenue), 2) AS avg_order_revenue, COUNT(*) AS order_count FROM dataset GROUP BY channel ORDER BY avg_order_revenue DESC"
+            },
+            "result": {
+              "columns": [
+                "channel",
+                "avg_order_revenue",
+                "order_count"
+              ],
+              "rows": [
+                [
+                  "电商平台",
+                  282.96,
+                  1678
+                ],
+                [
+                  "线上直营",
+                  281.75,
+                  1503
+                ],
+                [
+                  "线下门店",
+                  277.31,
+                  564
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT channel, ROUND(AVG(revenue), 2) AS avg_order_revenue, COUNT(*) AS order_count FROM dataset GROUP BY channel ORDER BY avg_order_revenue DESC"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "channel=电商平台 / avg_order_revenue",
+              "value": 282.96
+            },
+            {
+              "evidence_id": "E1",
+              "label": "channel=线上直营 / avg_order_revenue",
+              "value": 281.75
+            },
+            {
+              "evidence_id": "E1",
+              "label": "channel=线下门店 / avg_order_revenue",
+              "value": 277.31
+            },
+            {
+              "evidence_id": "E1",
+              "label": "channel=电商平台 / order_count",
+              "value": 1678
+            },
+            {
+              "evidence_id": "E1",
+              "label": "channel=线上直营 / order_count",
+              "value": 1503
+            },
+            {
+              "evidence_id": "E1",
+              "label": "channel=线下门店 / order_count",
+              "value": 564
+            }
+          ],
+          "accepted_claims": 6,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "三个销售渠道的平均每笔订单金额非常接近，按从高到低依次为电商平台、线上直营、线下门店",
+              "渠道之间的均值差异很小，且订单量分布不均，线下门店的样本量明显少于其他渠道",
+              "该结果仅反映渠道与客单价的描述性关联，未做任何显著性检验，不能据此推断渠道对客单价存在因果影响"
+            ],
+            "limitations": [
+              "本次只计算了均值，未提供中位数、标准差或分布形态，均值可能受极端订单影响",
+              "未进行统计检验，无法判断渠道间差异是否具有统计意义",
+              "数据集仅包含四个城市与有限字段，结论不宜外推"
+            ],
+            "next_steps": [
+              "如需比较渠道差异，可补充中位数与分位数并开展显著性检验",
+              "可按渠道结合城市与品类维度进一步拆解客单价结构",
+              "可关注折扣与数量对客单价的贡献以解释渠道间差异"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "label": "channel",
+            "value": "avg_order_revenue"
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "label": "channel",
+          "value": "avg_order_revenue"
+        }
+      }
+    },
+    {
+      "id": "Q07",
+      "tool": "run_sql",
+      "question": "每个城市有多少不重复的客户？按客户数降序、城市名升序排列。",
+      "columns": [
+        "city",
+        "unique_customers"
+      ],
+      "expected": [
+        [
+          "苏州",
+          605
+        ],
+        [
+          "南京",
+          603
+        ],
+        [
+          "上海",
+          597
+        ],
+        [
+          "杭州",
+          588
+        ]
+      ],
+      "passed": true,
+      "seconds": 2.963,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| city | distinct_customers |\n|---|---|\n| 苏州 | 605 |\n| 南京 | 603 |\n| 上海 | 597 |\n| 杭州 | 588 |\n\n## 已核对数值引用\n- city=苏州 / distinct_customers：**605**（E1）\n- city=南京 / distinct_customers：**603**（E1）\n- city=上海 / distinct_customers：**597**（E1）\n- city=杭州 / distinct_customers：**588**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 四个城市的不重复客户数规模接近，苏州居首，杭州相对最少。\n- 由于同一客户可能跨城市下单，各城市的不重复客户数之和会高于全局不重复客户数，不能简单相加理解。\n- 各城市客户数差异较小，仅从该口径看分布较为均衡。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 客户数按订单表中的 customer_id 去重统计，若同一客户在不同城市都有订单，会在多个城市被各计一次。\n- 数据仅覆盖给定时间范围内的订单记录，未包含无订单客户，因此不等同于各城市的注册客户总数。\n- 未做显著性检验，城市间差异是否超出随机波动无法判断。\n\n## 模型建议（定性内容，需人工核查）\n- 补充各城市客户的人均订单量与人均营收，评估客户质量差异。\n- 核查跨城市下单的客户占比，明确城市归属口径（如按首单城市归类）后重新统计。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT city, COUNT(DISTINCT customer_id) AS distinct_customers FROM dataset GROUP BY city ORDER BY distinct_customers DESC, city ASC"
+            },
+            "result": {
+              "columns": [
+                "city",
+                "distinct_customers"
+              ],
+              "rows": [
+                [
+                  "苏州",
+                  605
+                ],
+                [
+                  "南京",
+                  603
+                ],
+                [
+                  "上海",
+                  597
+                ],
+                [
+                  "杭州",
+                  588
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT city, COUNT(DISTINCT customer_id) AS distinct_customers FROM dataset GROUP BY city ORDER BY distinct_customers DESC, city ASC"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "city=苏州 / distinct_customers",
+              "value": 605
+            },
+            {
+              "evidence_id": "E1",
+              "label": "city=南京 / distinct_customers",
+              "value": 603
+            },
+            {
+              "evidence_id": "E1",
+              "label": "city=上海 / distinct_customers",
+              "value": 597
+            },
+            {
+              "evidence_id": "E1",
+              "label": "city=杭州 / distinct_customers",
+              "value": 588
+            }
+          ],
+          "accepted_claims": 4,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "四个城市的不重复客户数规模接近，苏州居首，杭州相对最少。",
+              "由于同一客户可能跨城市下单，各城市的不重复客户数之和会高于全局不重复客户数，不能简单相加理解。",
+              "各城市客户数差异较小，仅从该口径看分布较为均衡。"
+            ],
+            "limitations": [
+              "客户数按订单表中的 customer_id 去重统计，若同一客户在不同城市都有订单，会在多个城市被各计一次。",
+              "数据仅覆盖给定时间范围内的订单记录，未包含无订单客户，因此不等同于各城市的注册客户总数。",
+              "未做显著性检验，城市间差异是否超出随机波动无法判断。"
+            ],
+            "next_steps": [
+              "补充各城市客户的人均订单量与人均营收，评估客户质量差异。",
+              "核查跨城市下单的客户占比，明确城市归属口径（如按首单城市归类）后重新统计。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "label": "city",
+            "value": "distinct_customers",
+            "intent_matched": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "label": "city",
+          "value": "distinct_customers",
+          "intent_matched": true
+        }
+      }
+    },
+    {
+      "id": "Q08",
+      "tool": "run_sql",
+      "question": "全年购买过至少两次的不同客户一共有多少？",
+      "columns": [
+        "repeat_customers"
+      ],
+      "expected": [
+        [
+          852
+        ]
+      ],
+      "passed": true,
+      "seconds": 2.468,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| repeat_customers |\n|---|\n| 852 |\n\n## 已核对数值引用\n- 行 1 / repeat_customers：**852**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 按客户编号分组的订单记录中，绝大多数客户全年下单不止一次，反复购买的客户占客户整体的较大比例。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 统计以客户编号的分组行数为准，未考虑同一日多笔订单、退货或订单状态等是否应合并计算；数据只包含给定表内字段。\n\n## 模型建议（定性内容，需人工核查）\n- 可进一步查看这些重复客户的订单频次分布、客单价与利润贡献，以识别高价值复购群体。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS repeat_customers FROM (SELECT customer_id FROM dataset GROUP BY customer_id HAVING COUNT(*) >= 2)"
+            },
+            "result": {
+              "columns": [
+                "repeat_customers"
+              ],
+              "rows": [
+                [
+                  852
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT COUNT(*) AS repeat_customers FROM (SELECT customer_id FROM dataset GROUP BY customer_id HAVING COUNT(*) >= 2)"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "行 1 / repeat_customers",
+              "value": 852
+            }
+          ],
+          "accepted_claims": 1,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "按客户编号分组的订单记录中，绝大多数客户全年下单不止一次，反复购买的客户占客户整体的较大比例。"
+            ],
+            "limitations": [
+              "统计以客户编号的分组行数为准，未考虑同一日多笔订单、退货或订单状态等是否应合并计算；数据只包含给定表内字段。"
+            ],
+            "next_steps": [
+              "可进一步查看这些重复客户的订单频次分布、客单价与利润贡献，以识别高价值复购群体。"
+            ]
+          },
+          "chart": null,
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": null
+      }
+    },
+    {
+      "id": "Q09",
+      "tool": "run_sql",
+      "question": "按总销售额排名前五的客户是谁？销售额相同时客户编号升序。",
+      "columns": [
+        "customer_id",
+        "total_revenue"
+      ],
+      "expected": [
+        [
+          "C0317",
+          3397.86
+        ],
+        [
+          "C0455",
+          3310.13
+        ],
+        [
+          "C0526",
+          3165.65
+        ],
+        [
+          "C0739",
+          3075.66
+        ],
+        [
+          "C0395",
+          2950.6499999999996
+        ]
+      ],
+      "passed": true,
+      "seconds": 4.952,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| customer_id | total_revenue | order_count |\n|---|---|---|\n| C0317 | 3,397.86 | 6 |\n| C0455 | 3,310.13 | 6 |\n| C0526 | 3,165.65 | 9 |\n| C0739 | 3,075.66 | 8 |\n| C0395 | 2,950.65 | 6 |\n\n## 已核对数值引用\n- customer_id=C0317 / total_revenue：**3,397.86**（E1）\n- customer_id=C0455 / total_revenue：**3,310.13**（E1）\n- customer_id=C0526 / total_revenue：**3,165.65**（E1）\n\n部分模型输出无法通过结构或数值引用校验，已省略；上面的工具结果不受影响。\n\n## 模型解读（定性内容，需人工核查）\n- 按客户汇总销售额后取前五名，前两名销售额接近，头部客户之间的差距随排名递减而逐步收窄。\n- 头部客户的订单笔数并不明显集中于少数客户，说明销售额贡献同时受到客单价与购买频次影响。\n- 第五名销售额与第一名仍有可观差距，头部集中度相对温和，未见单一大客户主导整体销售的情况。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 表内仅有销售额与利润等交易字段，缺少客户成本、获取渠道归因等数据，无法判断这些客户高销售额的成因。\n- 按销售额排名只反映交易规模，不代表客户盈利能力或长期价值，需结合利润等指标另行评估。\n- 数据未包含时间区间标注与客户属性信息，排名结果仅适用于当前数据集所覆盖的样本范围。\n\n## 模型建议（定性内容，需人工核查）\n- 对头部客户进一步查看利润贡献与折扣水平，判断高销售额是否伴随低毛利。\n- 结合时间维度分析头部客户的购买频次与稳定性，识别是否为新客或复购客。\n- 将头部客户名单与渠道、城市维度交叉核对，为差异化维护策略提供依据。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT customer_id, SUM(revenue) AS total_revenue, COUNT(*) AS order_count FROM dataset GROUP BY customer_id ORDER BY total_revenue DESC, customer_id ASC LIMIT 5"
+            },
+            "result": {
+              "columns": [
+                "customer_id",
+                "total_revenue",
+                "order_count"
+              ],
+              "rows": [
+                [
+                  "C0317",
+                  3397.86,
+                  6
+                ],
+                [
+                  "C0455",
+                  3310.13,
+                  6
+                ],
+                [
+                  "C0526",
+                  3165.65,
+                  9
+                ],
+                [
+                  "C0739",
+                  3075.66,
+                  8
+                ],
+                [
+                  "C0395",
+                  2950.65,
+                  6
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT customer_id, SUM(revenue) AS total_revenue, COUNT(*) AS order_count FROM dataset GROUP BY customer_id ORDER BY total_revenue DESC, customer_id ASC LIMIT 5"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "customer_id=C0317 / total_revenue",
+              "value": 3397.86
+            },
+            {
+              "evidence_id": "E1",
+              "label": "customer_id=C0455 / total_revenue",
+              "value": 3310.13
+            },
+            {
+              "evidence_id": "E1",
+              "label": "customer_id=C0526 / total_revenue",
+              "value": 3165.65
+            }
+          ],
+          "accepted_claims": 3,
+          "rejected_claims": 3,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "按客户汇总销售额后取前五名，前两名销售额接近，头部客户之间的差距随排名递减而逐步收窄。",
+              "头部客户的订单笔数并不明显集中于少数客户，说明销售额贡献同时受到客单价与购买频次影响。",
+              "第五名销售额与第一名仍有可观差距，头部集中度相对温和，未见单一大客户主导整体销售的情况。"
+            ],
+            "limitations": [
+              "表内仅有销售额与利润等交易字段，缺少客户成本、获取渠道归因等数据，无法判断这些客户高销售额的成因。",
+              "按销售额排名只反映交易规模，不代表客户盈利能力或长期价值，需结合利润等指标另行评估。",
+              "数据未包含时间区间标注与客户属性信息，排名结果仅适用于当前数据集所覆盖的样本范围。"
+            ],
+            "next_steps": [
+              "对头部客户进一步查看利润贡献与折扣水平，判断高销售额是否伴随低毛利。",
+              "结合时间维度分析头部客户的购买频次与稳定性，识别是否为新客或复购客。",
+              "将头部客户名单与渠道、城市维度交叉核对，为差异化维护策略提供依据。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "label": "customer_id",
+            "value": "total_revenue",
+            "intent_matched": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 1,
+          "discarded_draft_claims": 3
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "label": "customer_id",
+          "value": "total_revenue",
+          "intent_matched": true
+        }
+      }
+    },
+    {
+      "id": "Q10",
+      "tool": "run_sql",
+      "question": "每个月销售额比上个月增长或下降了百分之多少？按月份升序，首月没有上一月则为空。",
+      "columns": [
+        "month",
+        "mom_pct"
+      ],
+      "expected": [
+        [
+          "2026-01",
+          null
+        ],
+        [
+          "2026-02",
+          -3.330301560383986
+        ],
+        [
+          "2026-03",
+          28.13895602448926
+        ],
+        [
+          "2026-04",
+          4.319507333987138
+        ],
+        [
+          "2026-05",
+          13.601125583116058
+        ],
+        [
+          "2026-06",
+          -12.748777184297012
+        ],
+        [
+          "2026-07",
+          21.725271060859754
+        ],
+        [
+          "2026-08",
+          3.8227938835138087
+        ],
+        [
+          "2026-09",
+          -3.1470408278389206
+        ],
+        [
+          "2026-10",
+          17.313160769252956
+        ],
+        [
+          "2026-11",
+          -32.64287348239022
+        ],
+        [
+          "2026-12",
+          10.119960066559086
+        ]
+      ],
+      "passed": true,
+      "seconds": 3.503,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| month | total_revenue | prev_month_revenue | mom_growth_pct |\n|---|---|---|---|\n| 2026-01 | 64,175.87 | NULL | NULL |\n| 2026-02 | 62,038.62 | 64,175.87 | -3.33 |\n| 2026-03 | 79,495.64 | 62,038.62 | 28.14 |\n| 2026-04 | 82,929.46 | 79,495.64 | 4.32 |\n| 2026-05 | 94,208.8 | 82,929.46 | 13.6 |\n| 2026-06 | 82,198.33 | 94,208.8 | -12.75 |\n| 2026-07 | 100,056.14 | 82,198.33 | 21.73 |\n| 2026-08 | 103,881.08 | 100,056.14 | 3.82 |\n| 2026-09 | 100,611.9 | 103,881.08 | -3.15 |\n| 2026-10 | 118,031 | 100,611.9 | 17.31 |\n| 2026-11 | 79,502.29 | 118,031 | -32.64 |\n| 2026-12 | 87,547.89 | 79,502.29 | 10.12 |\n\n## 已核对数值引用\n- month=2026-02 / mom_growth_pct：**-3.33**（E1）\n- month=2026-03 / mom_growth_pct：**28.14**（E1）\n- month=2026-06 / mom_growth_pct：**-12.75**（E1）\n- month=2026-07 / mom_growth_pct：**21.73**（E1）\n- month=2026-10 / mom_growth_pct：**17.31**（E1）\n- month=2026-11 / mom_growth_pct：**-32.64**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 按月汇总销售额后计算环比变化：多数月份环比上升，其中春季与秋季各有明显提速的月份，而年初、年中以及年末前出现了环比回落。\n- 首月无上月基数，环比结果留空；其余月份均为相邻月份之间的直接比较，波动幅度较大，说明月度销售节奏并不平稳。\n- 以上仅为销售额的描述性环比对比，不能据此推断促销、渠道或季节性等因素的影响。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 环比仅反映相邻两个月的名义销售额变化，未剔除订单量、单价结构变化或日历天数差异的影响。\n- 数据只覆盖单一自然年内的月份，无法与上年同期做同比验证，也无法确认季节模式的稳定性。\n- 表中无缺失值，但若存在退货、退款等未记录事项，口径可能与业务财务口径不一致。\n\n## 模型建议（定性内容，需人工核查）\n- 结合订单量与客单价拆解环比波动，定位是量还是价驱动。\n- 分析各品类与渠道对月度环比波动的贡献，识别主要拉动或拖累项。\n- 补充跨年数据以进行同比校验，并区分季节性与结构性变化。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "WITH m AS (\n  SELECT strftime('%Y-%m', order_date) AS month, SUM(revenue) AS total_revenue\n  FROM dataset\n  GROUP BY strftime('%Y-%m', order_date)\n)\nSELECT month,\n       total_revenue,\n       LAG(total_revenue) OVER (ORDER BY month) AS prev_month_revenue,\n       CASE WHEN LAG(total_revenue) OVER (ORDER BY month) IS NULL THEN NULL\n            ELSE ROUND((total_revenue - LAG(total_revenue) OVER (ORDER BY month)) * 100.0 / NULLIF(LAG(total_revenue) OVER (ORDER BY month), 0), 2)\n       END AS mom_growth_pct\nFROM m\nORDER BY month;"
+            },
+            "result": {
+              "columns": [
+                "month",
+                "total_revenue",
+                "prev_month_revenue",
+                "mom_growth_pct"
+              ],
+              "rows": [
+                [
+                  "2026-01",
+                  64175.87,
+                  null,
+                  null
+                ],
+                [
+                  "2026-02",
+                  62038.62,
+                  64175.87,
+                  -3.33
+                ],
+                [
+                  "2026-03",
+                  79495.64,
+                  62038.62,
+                  28.14
+                ],
+                [
+                  "2026-04",
+                  82929.46,
+                  79495.64,
+                  4.32
+                ],
+                [
+                  "2026-05",
+                  94208.8,
+                  82929.46,
+                  13.6
+                ],
+                [
+                  "2026-06",
+                  82198.33,
+                  94208.8,
+                  -12.75
+                ],
+                [
+                  "2026-07",
+                  100056.14,
+                  82198.33,
+                  21.73
+                ],
+                [
+                  "2026-08",
+                  103881.08,
+                  100056.14,
+                  3.82
+                ],
+                [
+                  "2026-09",
+                  100611.9,
+                  103881.08,
+                  -3.15
+                ],
+                [
+                  "2026-10",
+                  118031.0,
+                  100611.9,
+                  17.31
+                ],
+                [
+                  "2026-11",
+                  79502.29,
+                  118031.0,
+                  -32.64
+                ],
+                [
+                  "2026-12",
+                  87547.89,
+                  79502.29,
+                  10.12
+                ]
+              ],
+              "truncated": false,
+              "sql": "WITH m AS (\n  SELECT strftime('%Y-%m', order_date) AS month, SUM(revenue) AS total_revenue\n  FROM dataset\n  GROUP BY strftime('%Y-%m', order_date)\n)\nSELECT month,\n       total_revenue,\n       LAG(total_revenue) OVER (ORDER BY month) AS prev_month_revenue,\n       CASE WHEN LAG(total_revenue) OVER (ORDER BY month) IS NULL THEN NULL\n            ELSE ROUND((total_revenue - LAG(total_revenue) OVER (ORDER BY month)) * 100.0 / NULLIF(LAG(total_revenue) OVER (ORDER BY month), 0), 2)\n       END AS mom_growth_pct\nFROM m\nORDER BY month;"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "month=2026-02 / mom_growth_pct",
+              "value": -3.33
+            },
+            {
+              "evidence_id": "E1",
+              "label": "month=2026-03 / mom_growth_pct",
+              "value": 28.14
+            },
+            {
+              "evidence_id": "E1",
+              "label": "month=2026-06 / mom_growth_pct",
+              "value": -12.75
+            },
+            {
+              "evidence_id": "E1",
+              "label": "month=2026-07 / mom_growth_pct",
+              "value": 21.73
+            },
+            {
+              "evidence_id": "E1",
+              "label": "month=2026-10 / mom_growth_pct",
+              "value": 17.31
+            },
+            {
+              "evidence_id": "E1",
+              "label": "month=2026-11 / mom_growth_pct",
+              "value": -32.64
+            }
+          ],
+          "accepted_claims": 6,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "按月汇总销售额后计算环比变化：多数月份环比上升，其中春季与秋季各有明显提速的月份，而年初、年中以及年末前出现了环比回落。",
+              "首月无上月基数，环比结果留空；其余月份均为相邻月份之间的直接比较，波动幅度较大，说明月度销售节奏并不平稳。",
+              "以上仅为销售额的描述性环比对比，不能据此推断促销、渠道或季节性等因素的影响。"
+            ],
+            "limitations": [
+              "环比仅反映相邻两个月的名义销售额变化，未剔除订单量、单价结构变化或日历天数差异的影响。",
+              "数据只覆盖单一自然年内的月份，无法与上年同期做同比验证，也无法确认季节模式的稳定性。",
+              "表中无缺失值，但若存在退货、退款等未记录事项，口径可能与业务财务口径不一致。"
+            ],
+            "next_steps": [
+              "结合订单量与客单价拆解环比波动，定位是量还是价驱动。",
+              "分析各品类与渠道对月度环比波动的贡献，识别主要拉动或拖累项。",
+              "补充跨年数据以进行同比校验，并区分季节性与结构性变化。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "label": "month",
+            "value": "total_revenue",
+            "intent_matched": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "label": "month",
+          "value": "total_revenue",
+          "intent_matched": true
+        }
+      }
+    },
+    {
+      "id": "Q11",
+      "tool": "run_sql",
+      "question": "各城市的整体利润率是多少（总利润除以总销售额，转换为百分数）？从高到低排列。",
+      "columns": [
+        "city",
+        "profit_margin_pct"
+      ],
+      "expected": [
+        [
+          "南京",
+          22.326028371130725
+        ],
+        [
+          "杭州",
+          22.309534030499503
+        ],
+        [
+          "苏州",
+          22.049583668593502
+        ],
+        [
+          "上海",
+          21.988599858407227
+        ]
+      ],
+      "passed": true,
+      "seconds": 2.556,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| city | total_profit | total_revenue | profit_margin_pct |\n|---|---|---|---|\n| 南京 | 63,298.26 | 283,517.78 | 22.33 |\n| 杭州 | 56,657.19 | 253,959.54 | 22.31 |\n| 苏州 | 58,673.79 | 266,099.31 | 22.05 |\n| 上海 | 55,213.46 | 251,100.39 | 21.99 |\n\n## 已核对数值引用\n- city=南京 / profit_margin_pct：**22.33**（E1）\n- city=杭州 / profit_margin_pct：**22.31**（E1）\n- city=苏州 / profit_margin_pct：**22.05**（E1）\n- city=上海 / profit_margin_pct：**21.99**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 各城市的整体利润率由高到低依次为南京、杭州、苏州、上海\n- 四个城市的利润率水平非常接近，差距仅在零点几个百分点量级，说明城市之间盈利效率差异不明显\n- 该指标为总利润与总销售额之比，反映的是规模加权后的整体盈利能力，而非单笔订单的平均利润率\n\n## 模型提示的局限（定性内容，需人工核查）\n- 数据仅覆盖四个城市，结论不适用于其他城市\n- 未考虑各城市订单结构（品类、渠道、折扣）差异，无法据此判断差异的成因\n- 此处为描述性汇总，未做统计检验，不能判断城市间差异是否显著\n\n## 模型建议（定性内容，需人工核查）\n- 在相同品类和渠道下分组比较，以控制结构差异对利润率的影响\n- 结合折扣与单价分布，分析各城市利润率差异的可能来源",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT city, SUM(profit) AS total_profit, SUM(revenue) AS total_revenue, ROUND(100.0 * SUM(profit) / NULLIF(SUM(revenue), 0), 2) AS profit_margin_pct FROM dataset GROUP BY city ORDER BY profit_margin_pct DESC"
+            },
+            "result": {
+              "columns": [
+                "city",
+                "total_profit",
+                "total_revenue",
+                "profit_margin_pct"
+              ],
+              "rows": [
+                [
+                  "南京",
+                  63298.26,
+                  283517.78,
+                  22.33
+                ],
+                [
+                  "杭州",
+                  56657.19,
+                  253959.54,
+                  22.31
+                ],
+                [
+                  "苏州",
+                  58673.79,
+                  266099.31,
+                  22.05
+                ],
+                [
+                  "上海",
+                  55213.46,
+                  251100.39,
+                  21.99
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT city, SUM(profit) AS total_profit, SUM(revenue) AS total_revenue, ROUND(100.0 * SUM(profit) / NULLIF(SUM(revenue), 0), 2) AS profit_margin_pct FROM dataset GROUP BY city ORDER BY profit_margin_pct DESC"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "city=南京 / profit_margin_pct",
+              "value": 22.33
+            },
+            {
+              "evidence_id": "E1",
+              "label": "city=杭州 / profit_margin_pct",
+              "value": 22.31
+            },
+            {
+              "evidence_id": "E1",
+              "label": "city=苏州 / profit_margin_pct",
+              "value": 22.05
+            },
+            {
+              "evidence_id": "E1",
+              "label": "city=上海 / profit_margin_pct",
+              "value": 21.99
+            }
+          ],
+          "accepted_claims": 4,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "各城市的整体利润率由高到低依次为南京、杭州、苏州、上海",
+              "四个城市的利润率水平非常接近，差距仅在零点几个百分点量级，说明城市之间盈利效率差异不明显",
+              "该指标为总利润与总销售额之比，反映的是规模加权后的整体盈利能力，而非单笔订单的平均利润率"
+            ],
+            "limitations": [
+              "数据仅覆盖四个城市，结论不适用于其他城市",
+              "未考虑各城市订单结构（品类、渠道、折扣）差异，无法据此判断差异的成因",
+              "此处为描述性汇总，未做统计检验，不能判断城市间差异是否显著"
+            ],
+            "next_steps": [
+              "在相同品类和渠道下分组比较，以控制结构差异对利润率的影响",
+              "结合折扣与单价分布，分析各城市利润率差异的可能来源"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "label": "city",
+            "value": "profit_margin_pct",
+            "intent_matched": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "label": "city",
+          "value": "profit_margin_pct",
+          "intent_matched": true
+        }
+      }
+    },
+    {
+      "id": "Q12",
+      "tool": "run_sql",
+      "question": "折扣达到或超过百分之十五的订单一共多少笔？",
+      "columns": [
+        "discounted_orders"
+      ],
+      "expected": [
+        [
+          862
+        ]
+      ],
+      "passed": true,
+      "seconds": 2.165,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| high_discount_orders |\n|---|\n| 862 |\n\n## 已核对数值引用\n- 行 1 / high_discount_orders：**862**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 按折扣字段是否达到或超过百分之十五的条件筛选后，订单量接近全部订单的四分之一，属于较常见的情形。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 折扣字段为小数形式，判定阈值依赖其单位为比例而非百分数，若字段口径不同则结果会变化。\n- 统计口径为订单行记录数，未按客户或商品去重。\n\n## 模型建议（定性内容，需人工核查）\n- 可按品类与渠道拆分高折扣订单的分布，观察折扣力度是否集中于特定业务线。\n- 可进一步比较高折扣与低折扣订单的利润水平差异，以评估折扣的代价。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS high_discount_orders FROM dataset WHERE discount >= 0.15"
+            },
+            "result": {
+              "columns": [
+                "high_discount_orders"
+              ],
+              "rows": [
+                [
+                  862
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT COUNT(*) AS high_discount_orders FROM dataset WHERE discount >= 0.15"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "行 1 / high_discount_orders",
+              "value": 862
+            }
+          ],
+          "accepted_claims": 1,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "按折扣字段是否达到或超过百分之十五的条件筛选后，订单量接近全部订单的四分之一，属于较常见的情形。"
+            ],
+            "limitations": [
+              "折扣字段为小数形式，判定阈值依赖其单位为比例而非百分数，若字段口径不同则结果会变化。",
+              "统计口径为订单行记录数，未按客户或商品去重。"
+            ],
+            "next_steps": [
+              "可按品类与渠道拆分高折扣订单的分布，观察折扣力度是否集中于特定业务线。",
+              "可进一步比较高折扣与低折扣订单的利润水平差异，以评估折扣的代价。"
+            ]
+          },
+          "chart": null,
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": null
+      }
+    },
+    {
+      "id": "Q13",
+      "tool": "correlation",
+      "question": "折扣率与单笔销售金额的 Pearson 相关性如何？请给出相关系数、有效样本量及显著性。",
+      "expected": {
+        "pearson_r": -0.07977367903100858,
+        "p_value": 1.018531277680941e-06,
+        "n": 3745
+      },
+      "arguments": {
+        "x": "discount",
+        "y": "revenue"
+      },
+      "passed": true,
+      "seconds": 3.169,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · correlation\n\n| 指标 | 工具结果 |\n|---|---|\n| x | discount |\n| y | revenue |\n| n | 3,745 |\n| pearson_r | -0.0798 |\n| p_value | 1.0185e-06 |\n| r_squared | 0.0064 |\n| note | 相关性不是因果关系；p 值对独立性等假设敏感。 |\n\n### E2 · run_sql\n\n| n_valid | mean_discount | mean_revenue |\n|---|---|---|\n| 3,745 | 0.1013 | 281.6227 |\n\n## 已核对数值引用\n- pearson_r：**-0.0798**（E1）\n- p_value：**1.0185e-06**（E1）\n- n：**3,745**（E1）\n- r_squared：**0.0064**（E1）\n- 行 1 / n_valid：**3,745**（E2）\n- 行 1 / mean_discount：**0.1013**（E2）\n\n## 模型解读（定性内容，需人工核查）\n- 折扣率与单笔销售金额之间呈极弱的负向线性关联，二者几乎不存在实质性的线性关系。\n- 虽然统计上可观测到与零的差异，但关联强度微弱，说明折扣率对单笔销售金额的解释能力十分有限。\n- 该结果仅反映相关关系，不能据此推断折扣导致了销售金额的变化。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 数据为观测性记录，缺少实验或对照设计，无法排除品类、渠道、城市、单价、数量等混杂因素的影响。\n- 皮尔逊相关系数只刻画线性关系，若存在非线性或分品类异质关系，会被整体结果掩盖。\n- p 值基于独立性等假设，在大样本下容易对微小效应给出显著结论，实际业务意义需结合效应量判断。\n\n## 模型建议（定性内容，需人工核查）\n- 按品类、渠道与城市分层重新计算相关性与分位数对比，检验是否存在被整体平均掩盖的差异。\n- 在控制单价、数量等变量后建立回归模型，评估折扣对销售金额的独立关联。\n- 结合利润指标考察折扣策略的综合影响，避免仅凭销售金额判断折扣的合理性。",
+        "trace": [
+          {
+            "tool": "correlation",
+            "status": "ok",
+            "evidence": "E1"
+          },
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E2"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "correlation",
+            "arguments": {
+              "x": "discount",
+              "y": "revenue"
+            },
+            "result": {
+              "x": "discount",
+              "y": "revenue",
+              "n": 3745,
+              "pearson_r": -0.07977367903100858,
+              "p_value": 1.018531277680941e-06,
+              "r_squared": 0.006363839866142379,
+              "note": "相关性不是因果关系；p 值对独立性等假设敏感。"
+            }
+          },
+          {
+            "id": "E2",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS n_valid, AVG(discount) AS mean_discount, AVG(revenue) AS mean_revenue FROM dataset WHERE discount IS NOT NULL AND revenue IS NOT NULL"
+            },
+            "result": {
+              "columns": [
+                "n_valid",
+                "mean_discount",
+                "mean_revenue"
+              ],
+              "rows": [
+                [
+                  3745,
+                  0.10134045393858478,
+                  281.6227022696929
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT COUNT(*) AS n_valid, AVG(discount) AS mean_discount, AVG(revenue) AS mean_revenue FROM dataset WHERE discount IS NOT NULL AND revenue IS NOT NULL"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "pearson_r",
+              "value": -0.07977367903100858
+            },
+            {
+              "evidence_id": "E1",
+              "label": "p_value",
+              "value": 1.018531277680941e-06
+            },
+            {
+              "evidence_id": "E1",
+              "label": "n",
+              "value": 3745
+            },
+            {
+              "evidence_id": "E1",
+              "label": "r_squared",
+              "value": 0.006363839866142379
+            },
+            {
+              "evidence_id": "E2",
+              "label": "行 1 / n_valid",
+              "value": 3745
+            },
+            {
+              "evidence_id": "E2",
+              "label": "行 1 / mean_discount",
+              "value": 0.10134045393858478
+            }
+          ],
+          "accepted_claims": 6,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "折扣率与单笔销售金额之间呈极弱的负向线性关联，二者几乎不存在实质性的线性关系。",
+              "虽然统计上可观测到与零的差异，但关联强度微弱，说明折扣率对单笔销售金额的解释能力十分有限。",
+              "该结果仅反映相关关系，不能据此推断折扣导致了销售金额的变化。"
+            ],
+            "limitations": [
+              "数据为观测性记录，缺少实验或对照设计，无法排除品类、渠道、城市、单价、数量等混杂因素的影响。",
+              "皮尔逊相关系数只刻画线性关系，若存在非线性或分品类异质关系，会被整体结果掩盖。",
+              "p 值基于独立性等假设，在大样本下容易对微小效应给出显著结论，实际业务意义需结合效应量判断。"
+            ],
+            "next_steps": [
+              "按品类、渠道与城市分层重新计算相关性与分位数对比，检验是否存在被整体平均掩盖的差异。",
+              "在控制单价、数量等变量后建立回归模型，评估折扣对销售金额的独立关联。",
+              "结合利润指标考察折扣策略的综合影响，避免仅凭销售金额判断折扣的合理性。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "stat": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "stat": true
+        }
+      }
+    },
+    {
+      "id": "Q14",
+      "tool": "describe_column",
+      "question": "请描述销售额的分布：均值、中位数、样本标准差、四分位距规则识别的异常候选数量及样本量。",
+      "expected": {
+        "mean": 281.6227022696929,
+        "median": 230.23,
+        "std": 182.75707567011682,
+        "iqr_outliers": 265,
+        "n": 3745
+      },
+      "arguments": {
+        "column": "revenue"
+      },
+      "passed": true,
+      "seconds": 5.107,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| q1_alt | q3_alt |\n|---|---|\n| 230.23 | 230.23 |\n\n### E2 · describe_column\n\n| 指标 | 工具结果 |\n|---|---|\n| column | revenue |\n| n | 3,745 |\n| mean | 281.6227 |\n| median | 230.23 |\n| std | 182.7571 |\n| min | 79.36 |\n| max | 1,368.22 |\n| q1 | 165.38 |\n| q3 | 337.73 |\n| iqr | 172.35 |\n| iqr_lower | -93.145 |\n| iqr_upper | 596.255 |\n| iqr_outliers | 265 |\n\n### E3 · run_sql\n\n| n | mean_rev | sample_std | iqr_outliers | upper_outliers | lower_outliers | max_rev |\n|---|---|---|---|---|---|---|\n| 3,745 | 281.6227 | 182.7571 | 265 | 265 | 0 | 1,368.22 |\n\n## 已核对数值引用\n- mean：**281.6227**（E2）\n- median：**230.23**（E2）\n- std：**182.7571**（E2）\n- iqr_outliers：**265**（E2）\n- n：**3,745**（E2）\n- q3：**337.73**（E2）\n\n## 模型解读（定性内容，需人工核查）\n- 销售额分布呈右偏形态：均值高于中位数，说明存在一定数量的高值记录把均值向上拉动。\n- 按四分位距规则识别的异常候选全部落在上界之外，没有低于下界的候选，进一步印证右偏与高端长尾特征。\n- 离散程度较高，样本标准差相对均值而言不小，个体订单金额之间差异明显，均值不适合单独代表典型订单规模。\n- 异常候选占比不可忽略，但四分位距规则只是筛查口径，不等同于数据错误，是否需要处理取决于业务判断。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 本次仅描述销售额单列分布，未按品类、渠道或城市分层，可能掩盖子群体内部的不同形态。\n- 四分位距规则是人为选定的筛查阈值，边界的设定会改变异常候选数量；且该规则基于分位数估计，对极端值的判定属于经验口径。\n- 未检验分布的正态性，也未绘制直方图等图形证据，故形态描述仅基于均值、中位数与分位数的相对位置推断。\n- 表中无退货、负向金额或口径标注信息，无法判断高值记录是否合理。\n\n## 模型建议（定性内容，需人工核查）\n- 按品类、渠道与城市分层重复该分布描述，检查右偏与异常候选是否集中于特定子群体。\n- 对超出四分位距上界的记录做明细抽样核查，确认其为真实大额订单还是录入问题。\n- 在需要建模或计算平均客单价时，考虑使用中位数或对数变换，以降低右偏与长尾的影响。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          },
+          {
+            "tool": "describe_column",
+            "status": "ok",
+            "evidence": "E2"
+          },
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E3"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "WITH r AS (\n  SELECT revenue,\n         ROW_NUMBER() OVER (ORDER BY revenue) AS rn,\n         COUNT(*) OVER () AS n\n  FROM dataset\n),\nq AS (\n  SELECT\n    MAX(CASE WHEN rn = (n + 1) / 2 THEN revenue END) AS q1_alt,\n    MIN(CASE WHEN rn = (n / 2) + 1 THEN revenue END) AS q3_alt\n  FROM r\n)\nSELECT * FROM q"
+            },
+            "result": {
+              "columns": [
+                "q1_alt",
+                "q3_alt"
+              ],
+              "rows": [
+                [
+                  230.23,
+                  230.23
+                ]
+              ],
+              "truncated": false,
+              "sql": "WITH r AS (\n  SELECT revenue,\n         ROW_NUMBER() OVER (ORDER BY revenue) AS rn,\n         COUNT(*) OVER () AS n\n  FROM dataset\n),\nq AS (\n  SELECT\n    MAX(CASE WHEN rn = (n + 1) / 2 THEN revenue END) AS q1_alt,\n    MIN(CASE WHEN rn = (n / 2) + 1 THEN revenue END) AS q3_alt\n  FROM r\n)\nSELECT * FROM q"
+            }
+          },
+          {
+            "id": "E2",
+            "tool": "describe_column",
+            "arguments": {
+              "column": "revenue"
+            },
+            "result": {
+              "column": "revenue",
+              "n": 3745,
+              "mean": 281.6227022696929,
+              "median": 230.23,
+              "std": 182.75707567011682,
+              "min": 79.36,
+              "max": 1368.22,
+              "q1": 165.38,
+              "q3": 337.73,
+              "iqr": 172.35000000000002,
+              "iqr_lower": -93.14500000000004,
+              "iqr_upper": 596.2550000000001,
+              "iqr_outliers": 265
+            }
+          },
+          {
+            "id": "E3",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "WITH stats AS (\n  SELECT\n    COUNT(*) AS n,\n    AVG(revenue) AS mean_rev,\n    MIN(revenue) AS min_rev,\n    MAX(revenue) AS max_rev\n  FROM dataset\n),\nbounds AS (\n  SELECT 165.38 - 1.5 * (337.73 - 165.38) AS lo,\n         337.73 + 1.5 * (337.73 - 165.38) AS hi\n)\nSELECT\n  (SELECT n FROM stats) AS n,\n  ROUND((SELECT mean_rev FROM stats), 4) AS mean_rev,\n  ROUND((SELECT SQRT(SUM((revenue - (SELECT mean_rev FROM stats)) * (revenue - (SELECT mean_rev FROM stats))) / ((SELECT n FROM stats) - 1)) FROM dataset), 4) AS sample_std,\n  (SELECT COUNT(*) FROM dataset, bounds WHERE revenue < bounds.lo OR revenue > bounds.hi) AS iqr_outliers,\n  (SELECT COUNT(*) FROM dataset, bounds WHERE revenue > bounds.hi) AS upper_outliers,\n  (SELECT COUNT(*) FROM dataset, bounds WHERE revenue < bounds.lo) AS lower_outliers,\n  (SELECT max_rev FROM stats) AS max_rev"
+            },
+            "result": {
+              "columns": [
+                "n",
+                "mean_rev",
+                "sample_std",
+                "iqr_outliers",
+                "upper_outliers",
+                "lower_outliers",
+                "max_rev"
+              ],
+              "rows": [
+                [
+                  3745,
+                  281.6227,
+                  182.7571,
+                  265,
+                  265,
+                  0,
+                  1368.22
+                ]
+              ],
+              "truncated": false,
+              "sql": "WITH stats AS (\n  SELECT\n    COUNT(*) AS n,\n    AVG(revenue) AS mean_rev,\n    MIN(revenue) AS min_rev,\n    MAX(revenue) AS max_rev\n  FROM dataset\n),\nbounds AS (\n  SELECT 165.38 - 1.5 * (337.73 - 165.38) AS lo,\n         337.73 + 1.5 * (337.73 - 165.38) AS hi\n)\nSELECT\n  (SELECT n FROM stats) AS n,\n  ROUND((SELECT mean_rev FROM stats), 4) AS mean_rev,\n  ROUND((SELECT SQRT(SUM((revenue - (SELECT mean_rev FROM stats)) * (revenue - (SELECT mean_rev FROM stats))) / ((SELECT n FROM stats) - 1)) FROM dataset), 4) AS sample_std,\n  (SELECT COUNT(*) FROM dataset, bounds WHERE revenue < bounds.lo OR revenue > bounds.hi) AS iqr_outliers,\n  (SELECT COUNT(*) FROM dataset, bounds WHERE revenue > bounds.hi) AS upper_outliers,\n  (SELECT COUNT(*) FROM dataset, bounds WHERE revenue < bounds.lo) AS lower_outliers,\n  (SELECT max_rev FROM stats) AS max_rev"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E2",
+              "label": "mean",
+              "value": 281.6227022696929
+            },
+            {
+              "evidence_id": "E2",
+              "label": "median",
+              "value": 230.23
+            },
+            {
+              "evidence_id": "E2",
+              "label": "std",
+              "value": 182.75707567011682
+            },
+            {
+              "evidence_id": "E2",
+              "label": "iqr_outliers",
+              "value": 265
+            },
+            {
+              "evidence_id": "E2",
+              "label": "n",
+              "value": 3745
+            },
+            {
+              "evidence_id": "E2",
+              "label": "q3",
+              "value": 337.73
+            }
+          ],
+          "accepted_claims": 6,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "销售额分布呈右偏形态：均值高于中位数，说明存在一定数量的高值记录把均值向上拉动。",
+              "按四分位距规则识别的异常候选全部落在上界之外，没有低于下界的候选，进一步印证右偏与高端长尾特征。",
+              "离散程度较高，样本标准差相对均值而言不小，个体订单金额之间差异明显，均值不适合单独代表典型订单规模。",
+              "异常候选占比不可忽略，但四分位距规则只是筛查口径，不等同于数据错误，是否需要处理取决于业务判断。"
+            ],
+            "limitations": [
+              "本次仅描述销售额单列分布，未按品类、渠道或城市分层，可能掩盖子群体内部的不同形态。",
+              "四分位距规则是人为选定的筛查阈值，边界的设定会改变异常候选数量；且该规则基于分位数估计，对极端值的判定属于经验口径。",
+              "未检验分布的正态性，也未绘制直方图等图形证据，故形态描述仅基于均值、中位数与分位数的相对位置推断。",
+              "表中无退货、负向金额或口径标注信息，无法判断高值记录是否合理。"
+            ],
+            "next_steps": [
+              "按品类、渠道与城市分层重复该分布描述，检查右偏与异常候选是否集中于特定子群体。",
+              "对超出四分位距上界的记录做明细抽样核查，确认其为真实大额订单还是录入问题。",
+              "在需要建模或计算平均客单价时，考虑使用中位数或对数变换，以降低右偏与长尾的影响。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E2",
+            "stat": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E2",
+          "stat": true
+        }
+      }
+    },
+    {
+      "id": "Q15",
+      "tool": "welch_test",
+      "question": "线上直营与电商平台平均订单金额有显著差异吗？不假定方差相等，双侧检验，以线上直营减电商平台，给出样本量、均值、检验统计量和 p 值。",
+      "expected": {
+        "mean_a": 281.7493546240852,
+        "mean_b": 282.959326579261,
+        "n_a": 1503,
+        "n_b": 1678,
+        "t_statistic": -0.18692573645396207,
+        "p_value": 0.8517308696678536
+      },
+      "arguments": {
+        "value": "revenue",
+        "group": "channel",
+        "a": "线上直营",
+        "b": "电商平台"
+      },
+      "passed": true,
+      "seconds": 3.789,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| channel | n | mean_revenue |\n|---|---|---|\n| 电商平台 | 1,678 | 282.9593 |\n| 线上直营 | 1,503 | 281.7494 |\n| 线下门店 | 564 | 277.3085 |\n\n### E2 · welch_test\n\n| 指标 | 工具结果 |\n|---|---|\n| value | revenue |\n| group | channel |\n| a | 线上直营 |\n| b | 电商平台 |\n| n_a | 1,503 |\n| n_b | 1,678 |\n| mean_a | 281.7494 |\n| mean_b | 282.9593 |\n| difference | -1.21 |\n| t_statistic | -0.1869 |\n| p_value | 0.8517 |\n| df | 3,157.4126 |\n| ci95_low | -13.9017 |\n| ci95_high | 11.4818 |\n| note | Welch 独立样本 t 检验；需检查独立性、抽样偏差与分布，显著性不等于实际影响。 |\n\n## 已核对数值引用\n- n_a：**1,503**（E2）\n- n_b：**1,678**（E2）\n- mean_a：**281.7494**（E2）\n- mean_b：**282.9593**（E2）\n- t_statistic：**-0.1869**（E2）\n- p_value：**0.8517**（E2）\n\n## 模型解读（定性内容，需人工核查）\n- 采用不假定方差相等的独立样本 t 检验比较线上直营与电商平台的订单金额，均值方向为线上直营略低于电商平台。\n- 检验统计量绝对值很小、p 值远大于常用显著性水平，因此在本数据中没有证据表明两个渠道的平均订单金额存在差异。\n- 由于这只是均值层面的比较，结论仅限于该数据样本所反映的关联；即使未来观察到差异，也不宜直接推断渠道导致了差异。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 数据并非随机试验分配，渠道与订单金额的关系可能受商品类别、城市、折扣等混杂因素影响，相关不等于因果。\n- 同一客户存在多笔订单，订单之间可能不满足独立性假设，可能使标准误被低估。\n- 检验基于 t 分布的近似，未检验订单金额的分布形态与极端值影响，且未做多重比较校正。\n\n## 模型建议（定性内容，需人工核查）\n- 按商品类别、城市等维度做分层或回归分析，控制混杂因素后再比较渠道间订单金额。\n- 在客户层级聚合订单金额以缓解订单间相关，并检查分布形态、极端值以及渠道分配机制的自选择问题。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          },
+          {
+            "tool": "welch_test",
+            "status": "ok",
+            "evidence": "E2"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT channel, COUNT(*) AS n, AVG(revenue) AS mean_revenue FROM dataset GROUP BY channel ORDER BY channel"
+            },
+            "result": {
+              "columns": [
+                "channel",
+                "n",
+                "mean_revenue"
+              ],
+              "rows": [
+                [
+                  "电商平台",
+                  1678,
+                  282.959326579261
+                ],
+                [
+                  "线上直营",
+                  1503,
+                  281.7493546240852
+                ],
+                [
+                  "线下门店",
+                  564,
+                  277.3084929078014
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT channel, COUNT(*) AS n, AVG(revenue) AS mean_revenue FROM dataset GROUP BY channel ORDER BY channel"
+            }
+          },
+          {
+            "id": "E2",
+            "tool": "welch_test",
+            "arguments": {
+              "value": "revenue",
+              "group": "channel",
+              "a": "线上直营",
+              "b": "电商平台"
+            },
+            "result": {
+              "value": "revenue",
+              "group": "channel",
+              "a": "线上直营",
+              "b": "电商平台",
+              "n_a": 1503,
+              "n_b": 1678,
+              "mean_a": 281.7493546240852,
+              "mean_b": 282.959326579261,
+              "difference": -1.2099719551758312,
+              "t_statistic": -0.18692573645396207,
+              "p_value": 0.8517308696678536,
+              "df": 3157.412557409322,
+              "ci95_low": -13.901701489700702,
+              "ci95_high": 11.48175757934904,
+              "note": "Welch 独立样本 t 检验；需检查独立性、抽样偏差与分布，显著性不等于实际影响。"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E2",
+              "label": "n_a",
+              "value": 1503
+            },
+            {
+              "evidence_id": "E2",
+              "label": "n_b",
+              "value": 1678
+            },
+            {
+              "evidence_id": "E2",
+              "label": "mean_a",
+              "value": 281.7493546240852
+            },
+            {
+              "evidence_id": "E2",
+              "label": "mean_b",
+              "value": 282.959326579261
+            },
+            {
+              "evidence_id": "E2",
+              "label": "t_statistic",
+              "value": -0.18692573645396207
+            },
+            {
+              "evidence_id": "E2",
+              "label": "p_value",
+              "value": 0.8517308696678536
+            }
+          ],
+          "accepted_claims": 6,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "采用不假定方差相等的独立样本 t 检验比较线上直营与电商平台的订单金额，均值方向为线上直营略低于电商平台。",
+              "检验统计量绝对值很小、p 值远大于常用显著性水平，因此在本数据中没有证据表明两个渠道的平均订单金额存在差异。",
+              "由于这只是均值层面的比较，结论仅限于该数据样本所反映的关联；即使未来观察到差异，也不宜直接推断渠道导致了差异。"
+            ],
+            "limitations": [
+              "数据并非随机试验分配，渠道与订单金额的关系可能受商品类别、城市、折扣等混杂因素影响，相关不等于因果。",
+              "同一客户存在多笔订单，订单之间可能不满足独立性假设，可能使标准误被低估。",
+              "检验基于 t 分布的近似，未检验订单金额的分布形态与极端值影响，且未做多重比较校正。"
+            ],
+            "next_steps": [
+              "按商品类别、城市等维度做分层或回归分析，控制混杂因素后再比较渠道间订单金额。",
+              "在客户层级聚合订单金额以缓解订单间相关，并检查分布形态、极端值以及渠道分配机制的自选择问题。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E2",
+            "stat": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E2",
+          "stat": true
+        }
+      }
+    },
+    {
+      "id": "C01",
+      "tool": "run_sql",
+      "question": "请按商品编号升序统计库存为零的记录数，仅列出存在缺货记录的商品。",
+      "csv_text": "sku,warehouse,stock,cost\nA,X,0,5\nA,Y,3,5\nB,X,0,8\nB,Y,0,8\nC,X,2,9\n",
+      "expected": [
+        [
+          "A",
+          1
+        ],
+        [
+          "B",
+          2
+        ]
+      ],
+      "columns": [
+        "sku",
+        "zero_count"
+      ],
+      "passed": true,
+      "seconds": 2.061,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| sku | zero_stock_records |\n|---|---|\n| A | 1 |\n| B | 2 |\n\n## 已核对数值引用\n- sku=A / zero_stock_records：**1**（E1）\n- sku=B / zero_stock_records：**2**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 按商品编号升序排列，仅保留存在库存为零记录的商品，结果中列出了这些商品及其缺货记录条数。\n- 其余商品没有库存为零的记录，因此未出现在结果中。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 数据集整体行数很少，结果仅反映当前表中已记录的情况，不足以推断长期缺货趋势或业务原因。\n- 库存为零只代表当前字段取值，无法区分是真实缺货还是数据录入问题。\n\n## 模型建议（定性内容，需人工核查）\n- 核对缺货商品的仓库存货明细，确认缺货是否集中在特定仓库。\n- 结合补货与销售记录进一步核查缺货影响。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT sku, COUNT(*) AS zero_stock_records FROM dataset WHERE stock = 0 GROUP BY sku ORDER BY sku ASC"
+            },
+            "result": {
+              "columns": [
+                "sku",
+                "zero_stock_records"
+              ],
+              "rows": [
+                [
+                  "A",
+                  1
+                ],
+                [
+                  "B",
+                  2
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT sku, COUNT(*) AS zero_stock_records FROM dataset WHERE stock = 0 GROUP BY sku ORDER BY sku ASC"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "sku=A / zero_stock_records",
+              "value": 1
+            },
+            {
+              "evidence_id": "E1",
+              "label": "sku=B / zero_stock_records",
+              "value": 2
+            }
+          ],
+          "accepted_claims": 2,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "按商品编号升序排列，仅保留存在库存为零记录的商品，结果中列出了这些商品及其缺货记录条数。",
+              "其余商品没有库存为零的记录，因此未出现在结果中。"
+            ],
+            "limitations": [
+              "数据集整体行数很少，结果仅反映当前表中已记录的情况，不足以推断长期缺货趋势或业务原因。",
+              "库存为零只代表当前字段取值，无法区分是真实缺货还是数据录入问题。"
+            ],
+            "next_steps": [
+              "核对缺货商品的仓库存货明细，确认缺货是否集中在特定仓库。",
+              "结合补货与销售记录进一步核查缺货影响。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "label": "sku",
+            "value": "zero_stock_records"
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "label": "sku",
+          "value": "zero_stock_records"
+        }
+      }
+    },
+    {
+      "id": "C02",
+      "tool": "run_sql",
+      "question": "忽略没有评分的记录，按 group_name 升序列出各组平均评分。",
+      "csv_text": "group_name,rating\nA,2\nA,4\nA,\nB,8\nB,\n",
+      "expected": [
+        [
+          "A",
+          3.0
+        ],
+        [
+          "B",
+          8.0
+        ]
+      ],
+      "columns": [
+        "group_name",
+        "avg_rating"
+      ],
+      "passed": true,
+      "seconds": 1.989,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| group_name | avg_rating |\n|---|---|\n| A | 3 |\n| B | 8 |\n\n## 已核对数值引用\n- group_name=A / avg_rating：**3**（E1）\n- group_name=B / avg_rating：**8**（E1）\n\n## 模型解读（定性内容，需人工核查）\n- 忽略缺失评分后，A 组与 B 组各有一条有效评分，两组的平均评分差异明显，其中 B 组的平均值更高。\n- 由于每组有效评分记录极少，平均分仅反映单条记录，组间比较不具稳健性。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 数据行数很少且缺失评分被排除，因此结果难以代表各组整体情况。\n- 表结构仅有分组与评分两列，缺少可用于解释差异的业务背景信息。\n\n## 模型建议（定性内容，需人工核查）\n- 补充更多有效评分记录后重新计算各组平均评分。\n- 确认评分的口径与缺失原因，评估缺失是否为随机发生。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT group_name, AVG(rating) AS avg_rating FROM dataset WHERE rating IS NOT NULL GROUP BY group_name ORDER BY group_name ASC"
+            },
+            "result": {
+              "columns": [
+                "group_name",
+                "avg_rating"
+              ],
+              "rows": [
+                [
+                  "A",
+                  3.0
+                ],
+                [
+                  "B",
+                  8.0
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT group_name, AVG(rating) AS avg_rating FROM dataset WHERE rating IS NOT NULL GROUP BY group_name ORDER BY group_name ASC"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "group_name=A / avg_rating",
+              "value": 3.0
+            },
+            {
+              "evidence_id": "E1",
+              "label": "group_name=B / avg_rating",
+              "value": 8.0
+            }
+          ],
+          "accepted_claims": 2,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "忽略缺失评分后，A 组与 B 组各有一条有效评分，两组的平均评分差异明显，其中 B 组的平均值更高。",
+              "由于每组有效评分记录极少，平均分仅反映单条记录，组间比较不具稳健性。"
+            ],
+            "limitations": [
+              "数据行数很少且缺失评分被排除，因此结果难以代表各组整体情况。",
+              "表结构仅有分组与评分两列，缺少可用于解释差异的业务背景信息。"
+            ],
+            "next_steps": [
+              "补充更多有效评分记录后重新计算各组平均评分。",
+              "确认评分的口径与缺失原因，评估缺失是否为随机发生。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "label": "group_name",
+            "value": "avg_rating"
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "label": "group_name",
+          "value": "avg_rating"
+        }
+      }
+    },
+    {
+      "id": "C03",
+      "tool": "run_sql",
+      "question": "按月份升序计算 amount 月度环比百分数，月份 YYYY-MM；首月和上一月总额为零时返回空值。",
+      "csv_text": "day,amount\n2025-01-05,0\n2025-02-05,10\n2025-03-05,-5\n",
+      "expected": [
+        [
+          "2025-01",
+          null
+        ],
+        [
+          "2025-02",
+          null
+        ],
+        [
+          "2025-03",
+          -150.0
+        ]
+      ],
+      "columns": [
+        "month",
+        "mom_pct"
+      ],
+      "passed": true,
+      "seconds": 3.317,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| day |\n|---|\n| 2025-01-05 |\n| 2025-02-05 |\n| 2025-03-05 |\n\n### E2 · run_sql\n\n| month | total | prev_total | mom_pct |\n|---|---|---|---|\n| 2025-01 | 0 | NULL | NULL |\n| 2025-02 | 10 | 0 | NULL |\n| 2025-03 | -5 | 10 | -150 |\n\n## 已核对数值引用\n- month=2025-03 / mom_pct：**-150**（E2）\n- month=2025-01 / total：**0**（E2）\n- month=2025-02 / total：**10**（E2）\n- month=2025-03 / total：**-5**（E2）\n\n## 模型解读（定性内容，需人工核查）\n- 数据按月汇总后，首月因缺少上一月总额，环比结果为空。\n- 次月的上一月总额为零，按规则同样返回空值，不做除零计算。\n- 第三个月份的上一月总额非零，因此给出了月度环比百分数，且由于当月总额转为负值，环比表现为下降。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 样本仅包含极少数月份，环比序列可用于展示计算逻辑，但不足以反映长期趋势或季节性。\n- 月度汇总基于 day 字段的日期文本解析，若原始日期格式不规范可能影响归月结果。\n- 环比为基于汇总金额的算术结果，不能据此推断任何业务原因或因果关系。\n\n## 模型建议（定性内容，需人工核查）\n- 确认 day 字段的日期格式与时区口径，确保月份归集正确。\n- 补充更长时间跨度的数据后重新计算环比，并结合明细核对零值与负值月份的实际含义。\n- 如需分析金额变动的驱动因素，可按类别或渠道拆分后再做环比对比。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          },
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E2"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT day FROM dataset ORDER BY day"
+            },
+            "result": {
+              "columns": [
+                "day"
+              ],
+              "rows": [
+                [
+                  "2025-01-05"
+                ],
+                [
+                  "2025-02-05"
+                ],
+                [
+                  "2025-03-05"
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT day FROM dataset ORDER BY day"
+            }
+          },
+          {
+            "id": "E2",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "WITH m AS (\n  SELECT strftime('%Y-%m', day) AS month, SUM(amount) AS total\n  FROM dataset\n  GROUP BY 1\n),\nl AS (\n  SELECT month, total, LAG(total) OVER (ORDER BY month) AS prev_total\n  FROM m\n)\nSELECT month,\n       total,\n       prev_total,\n       CASE WHEN prev_total IS NULL OR prev_total = 0 THEN NULL\n            ELSE ROUND(100.0 * (total - prev_total) / prev_total, 2) END AS mom_pct\nFROM l\nORDER BY month ASC"
+            },
+            "result": {
+              "columns": [
+                "month",
+                "total",
+                "prev_total",
+                "mom_pct"
+              ],
+              "rows": [
+                [
+                  "2025-01",
+                  0,
+                  null,
+                  null
+                ],
+                [
+                  "2025-02",
+                  10,
+                  0,
+                  null
+                ],
+                [
+                  "2025-03",
+                  -5,
+                  10,
+                  -150.0
+                ]
+              ],
+              "truncated": false,
+              "sql": "WITH m AS (\n  SELECT strftime('%Y-%m', day) AS month, SUM(amount) AS total\n  FROM dataset\n  GROUP BY 1\n),\nl AS (\n  SELECT month, total, LAG(total) OVER (ORDER BY month) AS prev_total\n  FROM m\n)\nSELECT month,\n       total,\n       prev_total,\n       CASE WHEN prev_total IS NULL OR prev_total = 0 THEN NULL\n            ELSE ROUND(100.0 * (total - prev_total) / prev_total, 2) END AS mom_pct\nFROM l\nORDER BY month ASC"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E2",
+              "label": "month=2025-03 / mom_pct",
+              "value": -150.0
+            },
+            {
+              "evidence_id": "E2",
+              "label": "month=2025-01 / total",
+              "value": 0
+            },
+            {
+              "evidence_id": "E2",
+              "label": "month=2025-02 / total",
+              "value": 10
+            },
+            {
+              "evidence_id": "E2",
+              "label": "month=2025-03 / total",
+              "value": -5
+            }
+          ],
+          "accepted_claims": 4,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "数据按月汇总后，首月因缺少上一月总额，环比结果为空。",
+              "次月的上一月总额为零，按规则同样返回空值，不做除零计算。",
+              "第三个月份的上一月总额非零，因此给出了月度环比百分数，且由于当月总额转为负值，环比表现为下降。"
+            ],
+            "limitations": [
+              "样本仅包含极少数月份，环比序列可用于展示计算逻辑，但不足以反映长期趋势或季节性。",
+              "月度汇总基于 day 字段的日期文本解析，若原始日期格式不规范可能影响归月结果。",
+              "环比为基于汇总金额的算术结果，不能据此推断任何业务原因或因果关系。"
+            ],
+            "next_steps": [
+              "确认 day 字段的日期格式与时区口径，确保月份归集正确。",
+              "补充更长时间跨度的数据后重新计算环比，并结合明细核对零值与负值月份的实际含义。",
+              "如需分析金额变动的驱动因素，可按类别或渠道拆分后再做环比对比。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E2",
+            "label": "month",
+            "value": "mom_pct",
+            "intent_matched": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E2",
+          "label": "month",
+          "value": "mom_pct",
+          "intent_matched": true
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "tool": "correlation",
+      "question": "hours 和 score 的 Pearson 相关系数、p 值及样本量是多少？",
+      "csv_text": "hours,score\n1,3\n2,5\n3,8\n4,9\n5,12\n",
+      "expected": {
+        "pearson_r": 0.9918365981341756,
+        "p_value": 0.0008843172757179768,
+        "n": 5
+      },
+      "arguments": {
+        "x": "hours",
+        "y": "score"
+      },
+      "passed": true,
+      "seconds": 3.065,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · correlation\n\n| 指标 | 工具结果 |\n|---|---|\n| x | hours |\n| y | score |\n| n | 5 |\n| pearson_r | 0.9918 |\n| p_value | 0.00088432 |\n| r_squared | 0.9837 |\n| note | 相关性不是因果关系；p 值对独立性等假设敏感。 |\n\n### E2 · run_sql\n\n| n | mean_hours | mean_score | sum_prod | sum_hh | sum_ss |\n|---|---|---|---|---|---|\n| 5 | 3 | 7.4 | 133 | 55 | 323 |\n\n## 已核对数值引用\n- pearson_r：**0.9918**（E1）\n- p_value：**0.00088432**（E1）\n- n：**5**（E1）\n- r_squared：**0.9837**（E1）\n- 行 1 / n：**5**（E2）\n- 行 1 / mean_score：**7.4**（E2）\n\n## 模型解读（定性内容，需人工核查）\n- hours 与 score 之间存在很强的正向线性关联，观测点几乎落在同一条上升直线上\n- 该结果仅基于很少的观测点，个别点的取值会显著影响相关系数的大小\n- 相关关系不能直接解读为 hours 对 score 的因果作用\n\n## 模型提示的局限（定性内容，需人工核查）\n- 样本量极小，相关系数与 p 值的估计不稳定，且难以检验线性与正态等前提假设\n- 数据集仅包含两个字段，缺少可能的混杂变量或分组信息\n- p 值基于独立性等假设，样本来源与抽样方式未知，结论外推需谨慎\n\n## 模型建议（定性内容，需人工核查）\n- 补充更多观测样本后重新计算相关系数并检查稳健性\n- 绘制散点图检查是否存在非线性、离群点或取值上限造成的假性线性\n- 若需推断因果，应设计可控实验或引入协变量做回归分析",
+        "trace": [
+          {
+            "tool": "correlation",
+            "status": "ok",
+            "evidence": "E1"
+          },
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E2"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "correlation",
+            "arguments": {
+              "x": "hours",
+              "y": "score"
+            },
+            "result": {
+              "x": "hours",
+              "y": "score",
+              "n": 5,
+              "pearson_r": 0.9918365981341756,
+              "p_value": 0.0008843172757179768,
+              "r_squared": 0.9837398373983741,
+              "note": "相关性不是因果关系；p 值对独立性等假设敏感。"
+            }
+          },
+          {
+            "id": "E2",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS n, AVG(hours) AS mean_hours, AVG(score) AS mean_score, SUM(hours*score) AS sum_prod, SUM(hours*hours) AS sum_hh, SUM(score*score) AS sum_ss FROM dataset"
+            },
+            "result": {
+              "columns": [
+                "n",
+                "mean_hours",
+                "mean_score",
+                "sum_prod",
+                "sum_hh",
+                "sum_ss"
+              ],
+              "rows": [
+                [
+                  5,
+                  3.0,
+                  7.4,
+                  133,
+                  55,
+                  323
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT COUNT(*) AS n, AVG(hours) AS mean_hours, AVG(score) AS mean_score, SUM(hours*score) AS sum_prod, SUM(hours*hours) AS sum_hh, SUM(score*score) AS sum_ss FROM dataset"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "pearson_r",
+              "value": 0.9918365981341756
+            },
+            {
+              "evidence_id": "E1",
+              "label": "p_value",
+              "value": 0.0008843172757179768
+            },
+            {
+              "evidence_id": "E1",
+              "label": "n",
+              "value": 5
+            },
+            {
+              "evidence_id": "E1",
+              "label": "r_squared",
+              "value": 0.9837398373983741
+            },
+            {
+              "evidence_id": "E2",
+              "label": "行 1 / n",
+              "value": 5
+            },
+            {
+              "evidence_id": "E2",
+              "label": "行 1 / mean_score",
+              "value": 7.4
+            }
+          ],
+          "accepted_claims": 6,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "hours 与 score 之间存在很强的正向线性关联，观测点几乎落在同一条上升直线上",
+              "该结果仅基于很少的观测点，个别点的取值会显著影响相关系数的大小",
+              "相关关系不能直接解读为 hours 对 score 的因果作用"
+            ],
+            "limitations": [
+              "样本量极小，相关系数与 p 值的估计不稳定，且难以检验线性与正态等前提假设",
+              "数据集仅包含两个字段，缺少可能的混杂变量或分组信息",
+              "p 值基于独立性等假设，样本来源与抽样方式未知，结论外推需谨慎"
+            ],
+            "next_steps": [
+              "补充更多观测样本后重新计算相关系数并检查稳健性",
+              "绘制散点图检查是否存在非线性、离群点或取值上限造成的假性线性",
+              "若需推断因果，应设计可控实验或引入协变量做回归分析"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E1",
+            "stat": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E1",
+          "stat": true
+        }
+      }
+    },
+    {
+      "id": "C05",
+      "tool": "welch_test",
+      "question": "比较 A 组和 B 组平均等待时间是否不同。双侧检验，不假定方差相等，以 A 减 B，给出样本量、均值、t 和 p 值。",
+      "csv_text": "segment,wait_minutes\nA,2\nA,5\nA,7\nA,6\nB,8\nB,12\nB,11\nB,13\nB,9\n",
+      "expected": {
+        "mean_a": 5.0,
+        "mean_b": 10.6,
+        "n_a": 4,
+        "n_b": 5,
+        "t_statistic": -3.9336604086431146,
+        "p_value": 0.006686900908260495
+      },
+      "arguments": {
+        "value": "wait_minutes",
+        "group": "segment",
+        "a": "A",
+        "b": "B"
+      },
+      "passed": true,
+      "seconds": 3.104,
+      "response": {
+        "mode": "llm",
+        "report": "## 已执行的计算\n\n### E1 · run_sql\n\n| segment | n | mean_wait |\n|---|---|---|\n| A | 4 | 5 |\n| B | 5 | 10.6 |\n\n### E2 · welch_test\n\n| 指标 | 工具结果 |\n|---|---|\n| value | wait_minutes |\n| group | segment |\n| a | A |\n| b | B |\n| n_a | 4 |\n| n_b | 5 |\n| mean_a | 5 |\n| mean_b | 10.6 |\n| difference | -5.6 |\n| t_statistic | -3.9337 |\n| p_value | 0.0067 |\n| df | 6.4318 |\n| ci95_low | -9.0275 |\n| ci95_high | -2.1725 |\n| note | Welch 独立样本 t 检验；需检查独立性、抽样偏差与分布，显著性不等于实际影响。 |\n\n## 已核对数值引用\n- segment=A / n：**4**（E1）\n- segment=B / n：**5**（E1）\n- segment=A / mean_wait：**5**（E1）\n- segment=B / mean_wait：**10.6**（E1）\n- t_statistic：**-3.9337**（E2）\n- p_value：**0.0067**（E2）\n\n## 模型解读（定性内容，需人工核查）\n- 采用不假定方差相等的双侧 Welch 独立样本 t 检验，沿 A 减 B 的方向比较平均等待时间。\n- A 组的样本均值低于 B 组，差值方向为负；在常规显著性水平下，这一差异在统计上不易由随机波动解释。\n- 由于样本量很小且为单次观测数据，显著性只能说明组间存在差异，不能据此推断造成等待时间差异的原因。\n\n## 模型提示的局限（定性内容，需人工核查）\n- 每组样本量都很小，检验结果对单个观测值和分布形状较为敏感，结论稳定性有限。\n- 表中没有记录抽样方式、观测是否独立以及时间或地点等背景变量，无法排除选择偏差与混杂因素的影响。\n- 数据未说明等待时间的生成过程，统计差异不等同于实际业务成因或因果效应。\n\n## 模型建议（定性内容，需人工核查）\n- 向业务方确认分组定义与抽样机制，核实两组观测相互独立且可比。\n- 在可能的条件下扩大各组样本量后重新检验，并补充对分布形状与方差结构的检查。\n- 结合业务背景梳理可能导致等待时间差异的流程或环境因素，再设计后续验证方案。",
+        "trace": [
+          {
+            "tool": "run_sql",
+            "status": "ok",
+            "evidence": "E1"
+          },
+          {
+            "tool": "welch_test",
+            "status": "ok",
+            "evidence": "E2"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "tool": "run_sql",
+            "arguments": {
+              "sql": "SELECT segment, COUNT(*) AS n, AVG(wait_minutes) AS mean_wait FROM dataset GROUP BY segment ORDER BY segment"
+            },
+            "result": {
+              "columns": [
+                "segment",
+                "n",
+                "mean_wait"
+              ],
+              "rows": [
+                [
+                  "A",
+                  4,
+                  5.0
+                ],
+                [
+                  "B",
+                  5,
+                  10.6
+                ]
+              ],
+              "truncated": false,
+              "sql": "SELECT segment, COUNT(*) AS n, AVG(wait_minutes) AS mean_wait FROM dataset GROUP BY segment ORDER BY segment"
+            }
+          },
+          {
+            "id": "E2",
+            "tool": "welch_test",
+            "arguments": {
+              "value": "wait_minutes",
+              "group": "segment",
+              "a": "A",
+              "b": "B"
+            },
+            "result": {
+              "value": "wait_minutes",
+              "group": "segment",
+              "a": "A",
+              "b": "B",
+              "n_a": 4,
+              "n_b": 5,
+              "mean_a": 5.0,
+              "mean_b": 10.6,
+              "difference": -5.6,
+              "t_statistic": -3.9336604086431146,
+              "p_value": 0.006686900908260495,
+              "df": 6.4318101413384525,
+              "ci95_low": -9.027536957350081,
+              "ci95_high": -2.1724630426499174,
+              "note": "Welch 独立样本 t 检验；需检查独立性、抽样偏差与分布，显著性不等于实际影响。"
+            }
+          }
+        ],
+        "verification": {
+          "claims": [
+            {
+              "evidence_id": "E1",
+              "label": "segment=A / n",
+              "value": 4
+            },
+            {
+              "evidence_id": "E1",
+              "label": "segment=B / n",
+              "value": 5
+            },
+            {
+              "evidence_id": "E1",
+              "label": "segment=A / mean_wait",
+              "value": 5.0
+            },
+            {
+              "evidence_id": "E1",
+              "label": "segment=B / mean_wait",
+              "value": 10.6
+            },
+            {
+              "evidence_id": "E2",
+              "label": "t_statistic",
+              "value": -3.9336604086431146
+            },
+            {
+              "evidence_id": "E2",
+              "label": "p_value",
+              "value": 0.006686900908260495
+            }
+          ],
+          "accepted_claims": 6,
+          "rejected_claims": 0,
+          "structured": true,
+          "notes": {
+            "interpretation": [
+              "采用不假定方差相等的双侧 Welch 独立样本 t 检验，沿 A 减 B 的方向比较平均等待时间。",
+              "A 组的样本均值低于 B 组，差值方向为负；在常规显著性水平下，这一差异在统计上不易由随机波动解释。",
+              "由于样本量很小且为单次观测数据，显著性只能说明组间存在差异，不能据此推断造成等待时间差异的原因。"
+            ],
+            "limitations": [
+              "每组样本量都很小，检验结果对单个观测值和分布形状较为敏感，结论稳定性有限。",
+              "表中没有记录抽样方式、观测是否独立以及时间或地点等背景变量，无法排除选择偏差与混杂因素的影响。",
+              "数据未说明等待时间的生成过程，统计差异不等同于实际业务成因或因果效应。"
+            ],
+            "next_steps": [
+              "向业务方确认分组定义与抽样机制，核实两组观测相互独立且可比。",
+              "在可能的条件下扩大各组样本量后重新检验，并补充对分布形状与方差结构的检查。",
+              "结合业务背景梳理可能导致等待时间差异的流程或环境因素，再设计后续验证方案。"
+            ]
+          },
+          "chart": {
+            "evidence_id": "E2",
+            "stat": true
+          },
+          "scope": "仅验证结构化数值引用；未验证模型定性解释、SQL 的语义或任意自然语言事实。",
+          "report_repairs": 0,
+          "discarded_draft_claims": 0
+        },
+        "chart": {
+          "evidence_id": "E2",
+          "stat": true
+        }
+      }
+    }
+  ]
+}
